@@ -569,7 +569,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/application/ada.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Ada (2022 / 2012)</span></a>
+ <span class="menu-text">Ada (2022)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1178,7 +1178,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/shells-automation/c-shell.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">C shell (csh 8.2 / tcsh)</span></a>
+ <span class="menu-text">C shell (tcsh 6.24)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1490,7 +1490,7 @@ div.csl-indent {
 <section id="assessment" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="assessment"><span class="header-section-number">1</span> Assessment</h2>
 <p>This page assesses C++11 in five parts: <strong>core coupling</strong> — what the language’s own constructs force; <strong>ecosystem coupling</strong> — what the surrounding platform, tooling, and community cost; <strong>engineering readiness</strong> — whether the artifact can be reproduced, verified, observed, worked in quickly, connected to other languages, and governed openly; the <strong>profile</strong> — the unscored facts a score cannot express; and the <strong>scoring detail</strong> — the mechanism marks and the arithmetic behind every score. A ✅ bullet marks a construct that helps. A ⚠️ or ❌ bullet marks a cost; the scoring model does not price every cost named here.</p>
-<p><strong>Core coupling 53.1/100</strong> · <strong>Ecosystem coupling 72.7/100</strong> · <strong>Engineering readiness 43.3/100</strong></p>
+<p><strong>Core coupling 54.3/100</strong> · <strong>Ecosystem coupling 72.7/100</strong> · <strong>Engineering readiness 38.6/100</strong></p>
 <section id="core-coupling" class="level3" data-number="1.1">
 <h3 data-number="1.1" class="anchored" data-anchor-id="core-coupling"><span class="header-section-number">1.1</span> Core coupling</h3>
 <section id="type" class="level4" data-number="1.1.1">
@@ -1510,7 +1510,7 @@ div.csl-indent {
 <ul>
 <li>❌ <strong>A binding is mutable until the code says otherwise</strong>: <code>const</code> is opt-in, and every holder reconstructs who may write (C2)</li>
 <li>✅ <strong>Placement construction separates storage from construction</strong>: an object is built in storage the caller already holds (C3)</li>
-<li>⚠️ <strong>The hash container ships with an unpinned order</strong>: <code>std::map</code> keeps key order and <code>std::unordered_map</code> does not, so a program that reaches for the hash container keeps the ordering discipline itself (C5)</li>
+<li>✅ <strong>Ordered containers remain the default</strong>: <code>std::map</code> keeps key order, and <code>std::unordered_map</code> is the opt-in for cases that do not need it</li>
 <li>❌ <strong>One value, many names</strong>: a pointer, a reference, a member, and a parameter reach one object, and the declaration names none of the sharers (C6)</li>
 <li>❌ <strong>Execution moves with no call in sight</strong>: a converting constructor and a conversion operator run from the contexts the standard names, not from a call the source shows (C7)</li>
 <li>❌ The static initialization order fiasco: namespace-scope init order across translation units is implementation-defined <span class="citation" data-cites="sutter1999"><a href="#ref-sutter1999" role="doc-biblioref">[5]</a></span> (C8)</li>
@@ -1558,7 +1558,7 @@ div.csl-indent {
 <section id="trade-offs-not-coupling" class="level4" data-number="1.1.7">
 <h4 data-number="1.1.7" class="anchored" data-anchor-id="trade-offs-not-coupling"><span class="header-section-number">1.1.7</span> Trade-offs (not coupling)</h4>
 <ul>
-<li><strong>Zero-cost abstraction vs.&nbsp;reading time</strong>: templates and inline code remove runtime cost and add ceremony at every declaration</li>
+<li><strong>Zero-cost abstraction vs.&nbsp;diagnostic verbosity</strong>: Templates and inline code remove runtime cost; the price is that the compiler expands them at every use, so error messages and diagnostics grow</li>
 <li><strong>Placement construction vs.&nbsp;readability</strong>: building an object in storage the caller chose is a precise control, and the reader reconstructs where that storage came from</li>
 </ul>
 </section>
@@ -1613,7 +1613,7 @@ div.csl-indent {
 <section id="testing" class="level4" data-number="1.2.7">
 <h4 data-number="1.2.7" class="anchored" data-anchor-id="testing"><span class="header-section-number">1.2.7</span> Testing</h4>
 <ul>
-<li>⚠️ <strong>Testing arrives from outside the toolchain</strong>: <code>assert</code> is in the library and no runner is, so a framework and a runner are adopted per project</li>
+<li>⚠️ <strong>Testing arrives from outside the toolchain</strong>: <code>assert</code> is in the library and satisfies the criterion; a runner and framework are third-party choices, not a scored gap</li>
 <li>✅ <strong>A mature debugger exists for every platform</strong>: the toolchain is the platform’s, and it steps through the source</li>
 <li>✅ <strong>A monotonic clock is in the standard</strong>: <code>std::chrono::steady_clock</code> publishes an elapsed reading that the program can call (G4)</li>
 </ul>
@@ -1666,6 +1666,7 @@ div.csl-indent {
 <h4 data-number="1.3.1" class="anchored" data-anchor-id="reproducibility"><span class="header-section-number">1.3.1</span> Reproducibility</h4>
 <ul>
 <li>❌ <strong>Builds are not byte-reproducible by default</strong>: timestamps and absolute paths reach the artifact, so a third party cannot confirm it matches the source (Y1)</li>
+<li>❌ <strong>The build description is not read by the compiler</strong>: Make or CMake is third-party tooling; the compiler reads only what the command line names (Y18)</li>
 </ul>
 </section>
 <section id="supply-chain" class="level4" data-number="1.3.2">
@@ -1913,8 +1914,8 @@ div.csl-indent {
 <td><code>C5</code></td>
 <td>unpinned collection order</td>
 <td>language</td>
-<td style="text-align: center;">✅</td>
-<td style="text-align: right;">−4</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: right;">0</td>
 </tr>
 <tr class="even">
 <td></td>
@@ -1946,7 +1947,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>−9.1 (−32)</strong></td>
+<td style="text-align: right;"><strong>−8.0 (−28)</strong></td>
 </tr>
 <tr class="even">
 <td><strong>Memory</strong></td>
@@ -2166,7 +2167,7 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
-<p><strong>Core coupling score: 53.1/100</strong> — 164 of the 350 inventory points are present, so the axis cost is 100 × 164 ÷ 350 = 46.9 and the score is 100 − 46.9. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
+<p><strong>Core coupling score: 54.3/100</strong> — 160 of the 350 inventory points are present, so the axis cost is 100 × 160 ÷ 350 = 45.7 and the score is 100 − 45.7. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
 </section>
 <section id="ecosystem-coupling-dimensions" class="level4" data-number="1.5.2">
 <h4 data-number="1.5.2" class="anchored" data-anchor-id="ecosystem-coupling-dimensions"><span class="header-section-number">1.5.2</span> Ecosystem coupling Dimensions</h4>
@@ -2573,8 +2574,8 @@ div.csl-indent {
 <td><code>Y18</code></td>
 <td>no machine-read project contract</td>
 <td>context</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: right;">−8</td>
 </tr>
 <tr class="odd">
 <td><strong>Reproducibility cost</strong></td>
@@ -2582,7 +2583,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>−18.1 (−31)</strong></td>
+<td style="text-align: right;"><strong>−22.8 (−39)</strong></td>
 </tr>
 <tr class="even">
 <td><strong>Supply chain</strong></td>
@@ -2746,8 +2747,8 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
-<p><strong>Engineering readiness score: 43.3/100</strong> — 97 of the 171 inventory points are present, so the axis cost is 100 × 97 ÷ 171 = 56.7 and the score is 100 − 56.7. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
-<p><strong>Verdict:</strong> C++11 is the revision that put concurrency, ownership transfer, and a monotonic clock into the language. <code>std::thread</code>, <code>std::mutex</code>, and <code>std::atomic</code> answer the missing coordination primitives. Move semantics and the smart pointers state an owner that raw pointers never named. Unordered containers arrive: the hash container’s iteration order becomes something a program must not rely on, while <code>std::map</code> keeps key order. What the standard still does not provide: a sum type (C++17), a module boundary (C++20), and a composable failure value (C++23). Main strength: the era’s most complete zero-overhead toolkit. Main weakness: raw pointers, unchecked casts, and the preprocessor remain, so the guarantees depend on idiom.</p>
+<p><strong>Engineering readiness score: 38.6/100</strong> — 105 of the 171 inventory points are present, so the axis cost is 100 × 105 ÷ 171 = 61.4 and the score is 100 − 61.4. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
+<p><strong>Verdict:</strong> C++11 is the revision that put concurrency, ownership transfer, and a monotonic clock into the language. <code>std::thread</code>, <code>std::mutex</code>, and <code>std::atomic</code> answer the missing coordination primitives. Move semantics and the smart pointers state an owner that raw pointers never named. Unordered containers arrive, but <code>std::map</code> keeps key order and remains the default; the unordered map is the opt-in. What the standard still does not provide: a sum type (C++17), a module boundary (C++20), and a composable failure value (C++23). Main strength: the era’s most complete zero-overhead toolkit. Main weakness: raw pointers, unchecked casts, and the preprocessor remain, so the guarantees depend on idiom.</p>
 <!-- formal-development -->
 <hr>
 <p><strong>The formal development.</strong> The definitions, theorems, and proofs behind this page are published in:</p>

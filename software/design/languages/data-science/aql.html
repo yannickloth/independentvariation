@@ -569,7 +569,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/application/ada.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Ada (2022 / 2012)</span></a>
+ <span class="menu-text">Ada (2022)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1178,7 +1178,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/shells-automation/c-shell.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">C shell (csh 8.2 / tcsh)</span></a>
+ <span class="menu-text">C shell (tcsh 6.24)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1462,7 +1462,7 @@ div.csl-indent {
 <p><strong>Paradigm</strong> — Declarative</p>
 <p><strong>Lifecycle</strong> — Current</p>
 <p><strong>Memory</strong> — Runtime-managed</p>
-<p><strong>Typing</strong> — Static, strong</p>
+<p><strong>Typing</strong> — Dynamic</p>
 <section id="resources" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="resources">Resources</h2>
 <p>The language’s official entry points, and the documents that name the release this page assesses. A link marked <em>this release</em> pins the document to AQL (ArangoDB 3.11); an unmarked link is the current reference for the language.</p>
@@ -1482,12 +1482,13 @@ div.csl-indent {
 <section id="assessment" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="assessment"><span class="header-section-number">1</span> Assessment</h2>
 <p>This page assesses AQL in five parts: <strong>core coupling</strong> — what the language’s own constructs force; <strong>ecosystem coupling</strong> — what the surrounding platform, tooling, and community cost; <strong>engineering readiness</strong> — whether the artifact can be reproduced, verified, observed, worked in quickly, connected to other languages, and governed openly; the <strong>profile</strong> — the unscored facts a score cannot express; and the <strong>scoring detail</strong> — the mechanism marks and the arithmetic behind every score. A ✅ bullet marks a construct that helps. A ⚠️ or ❌ bullet marks a cost; the scoring model does not price every cost named here.</p>
-<p><strong>Core coupling 87.7/100</strong> · <strong>Ecosystem coupling 75.4/100</strong> · <strong>Engineering readiness 56.7/100</strong></p>
+<p><strong>Core coupling 83.4/100</strong> · <strong>Ecosystem coupling 75.4/100</strong> · <strong>Engineering readiness 54.4/100</strong></p>
 <section id="core-coupling" class="level3" data-number="1.1">
 <h3 data-number="1.1" class="anchored" data-anchor-id="core-coupling"><span class="header-section-number">1.1</span> Core coupling</h3>
 <section id="type" class="level4" data-number="1.1.1">
 <h4 data-number="1.1.1" class="anchored" data-anchor-id="type"><span class="header-section-number">1.1.1</span> Type</h4>
 <ul>
+<li>❌ <strong>A document’s fields are dynamically typed</strong>: A field’s value carries whatever type the document holds, so no check ties an operation to a document field’s type before the query runs it (T1)</li>
 <li>❌ <strong>NULL and absent values are not type-safe</strong>: A missing document, an absent edge, and a <code>NULL</code> property all reach an expression, and comparisons over them form a three-valued logic (T10)</li>
 <li>❌ <strong>A function’s signature does not state its effects</strong>: A user-defined function runs inside the server, and the query text shows the call, not what the body reads, mutates, or reaches out to (T12)</li>
 <li>❌ <strong>User-defined functions cross into JavaScript unchecked</strong>: A JS function is declared by name, and the engine does not check its body against the query’s expectations (T14)</li>
@@ -1534,9 +1535,8 @@ div.csl-indent {
 <section id="trade-offs-not-coupling" class="level4" data-number="1.1.7">
 <h4 data-number="1.1.7" class="anchored" data-anchor-id="trade-offs-not-coupling"><span class="header-section-number">1.1.7</span> Trade-offs (not coupling)</h4>
 <ul>
-<li><strong>One language over three models</strong>: Documents, graphs, and key-value reads share AQL; the breadth is real, and each model’s idioms coexist in one syntax</li>
-<li><strong>NULL and missing keep optional data natural</strong>: The document model needs no placeholder, and three-valued comparisons become a cost every reader pays</li>
-<li><strong>User-defined functions extend the query</strong>: JavaScript functions buy expressiveness at the cost of an unchecked foreign boundary</li>
+<li><strong>One language over three models</strong>: Documents, graphs, and key-value reads share AQL, and the breadth is real; the price is that no model gets the whole grammar — each idiom is a guest of a shared syntax</li>
+<li><strong>User-defined functions extend the query</strong>: JavaScript functions buy expressiveness; the price is that the query and its extensions are written in two languages with two toolchains</li>
 <li><strong>Community edition versus Enterprise</strong>: The language’s core is open, and the features an enterprise query needs sit in the licensed edition</li>
 </ul>
 </section>
@@ -1584,7 +1584,7 @@ div.csl-indent {
 <h4 data-number="1.2.6" class="anchored" data-anchor-id="syntax"><span class="header-section-number">1.2.6</span> Syntax</h4>
 <ul>
 <li>⚠️ <strong>JSON expressions sit inside SQL-style clauses</strong>: <code>FOR</code>-<code>RETURN</code> reads like SQL until an expression nests JSON objects, arrays, and ternary operators</li>
-<li>⚠️ <strong>Collection and field access lean on punctuation</strong>: Backtick-quoted collections, <code>doc.field</code> paths, and arrow traversal operators carry the structure</li>
+<li>⚠️ <strong>The notation names its parts</strong>: Collection names sit in backticks, paths use dot and arrow, and keywords carry the structure — the reader matches names more than delimiters</li>
 <li>✅ <strong>Queries read linearly</strong>: A clause list in order states the data flow, and a short query is legible without a schema at hand</li>
 </ul>
 </section>
@@ -1640,14 +1640,14 @@ div.csl-indent {
 <h4 data-number="1.3.1" class="anchored" data-anchor-id="reproducibility"><span class="header-section-number">1.3.1</span> Reproducibility</h4>
 <ul>
 <li>✅ <strong>A query is a request text</strong>: The same query submitted to the same server version and dataset produces the same result, and there is no build artifact to reproduce (Y1)</li>
-<li>⚠️ <strong>Queries live beside the application that submits them</strong>: A deployment stores no manifest naming the server version the query was written against</li>
+<li>⚠️ <strong>Queries live beside the application that submits them</strong>: A deployment stores no manifest naming the server version the query was written against, so the version a query assumes lives in deployment practice</li>
 </ul>
 </section>
 <section id="supply-chain" class="level4" data-number="1.3.2">
 <h4 data-number="1.3.2" class="anchored" data-anchor-id="supply-chain"><span class="header-section-number">1.3.2</span> Supply chain</h4>
 <ul>
 <li>❌ <strong>Published drivers carry no signed provenance by default</strong>: A consumer must trust the package they install (Y3)</li>
-<li>✅ <strong>Drivers publish in registries with an ownership model</strong>: The <code>arangojs</code> npm package names its publisher, so there is no flat namespace to hijack (Y4)</li>
+<li>❌ <strong>The driver registries are flat name spaces</strong>: <code>arangojs</code> publishes on npm under an unscoped name, and the registry reserves names first-come, so a name can be confused or typosquatted (Y4)</li>
 <li>❌ <strong>No vulnerability advisory feed joins published drivers to known vulnerabilities at the package-version level</strong>: A consumer reads release notes to learn a driver is affected (Y16)</li>
 </ul>
 </section>
@@ -1705,7 +1705,7 @@ div.csl-indent {
 <h4 data-number="1.4.3" class="anchored" data-anchor-id="safety-certification"><span class="header-section-number">1.4.3</span> Safety certification</h4>
 <p><em>What this axis asks: is there a certified or standards-qualified path to a safety-critical system?</em></p>
 <ul>
-<li>⚠️ No certified or standards-qualified path for safety-critical systems.</li>
+<li>❌ No certified or standards-qualified path for safety-critical systems.</li>
 </ul>
 </section>
 </section>
@@ -1738,8 +1738,8 @@ div.csl-indent {
 <td><code>T1</code></td>
 <td>dynamic no static check</td>
 <td>language</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: right;">−15</td>
 </tr>
 <tr class="even">
 <td></td>
@@ -1859,7 +1859,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>−5.7 (−20)</strong></td>
+<td style="text-align: right;"><strong>−10.0 (−35)</strong></td>
 </tr>
 <tr class="odd">
 <td><strong>Construction</strong></td>
@@ -2151,7 +2151,7 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
-<p><strong>Core coupling score: 87.7/100</strong> — 43 of the 350 inventory points are present, so the axis cost is 100 × 43 ÷ 350 = 12.3 and the score is 100 − 12.3. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
+<p><strong>Core coupling score: 83.4/100</strong> — 58 of the 350 inventory points are present, so the axis cost is 100 × 58 ÷ 350 = 16.6 and the score is 100 − 16.6. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
 </section>
 <section id="ecosystem-coupling-dimensions" class="level4" data-number="1.5.2">
 <h4 data-number="1.5.2" class="anchored" data-anchor-id="ecosystem-coupling-dimensions"><span class="header-section-number">1.5.2</span> Ecosystem coupling Dimensions</h4>
@@ -2582,8 +2582,8 @@ div.csl-indent {
 <td><code>Y4</code></td>
 <td>registry without namespacing</td>
 <td>context</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: right;">−4</td>
 </tr>
 <tr class="even">
 <td></td>
@@ -2599,7 +2599,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>−13.5 (−23)</strong></td>
+<td style="text-align: right;"><strong>−15.8 (−27)</strong></td>
 </tr>
 <tr class="even">
 <td><strong>Observability</strong></td>
@@ -2731,7 +2731,7 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
-<p><strong>Engineering readiness score: 56.7/100</strong> — 74 of the 171 inventory points are present, so the axis cost is 100 × 74 ÷ 171 = 43.3 and the score is 100 − 43.3. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
+<p><strong>Engineering readiness score: 54.4/100</strong> — 78 of the 171 inventory points are present, so the axis cost is 100 × 78 ÷ 171 = 45.6 and the score is 100 − 45.6. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
 <p><strong>Verdict:</strong> AQL’s coupling is set by its host. The SQL-shaped surface transfers to anyone with SQL experience, query analysis catches malformed expressions before execution, and bound parameters close the injection surface a string-built query opens. What the language charges: NULL and absent values are not type-safe, user-defined JavaScript functions cross an unchecked boundary whose effects no signature states, the language runs only inside ArangoDB, and the ecosystem is niche. Main strengths: graph traversal as a first-class clause, one language across documents and graphs, and public plans through <code>explain()</code>. Main weaknesses: single-vendor governance with no conformance suite, thin test tooling around a language that needs a running server, and schemaless collections that move type faults to execution.</p>
 <!-- formal-development -->
 <hr>

@@ -569,7 +569,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/application/ada.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Ada (2022 / 2012)</span></a>
+ <span class="menu-text">Ada (2022)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1178,7 +1178,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/shells-automation/c-shell.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">C shell (csh 8.2 / tcsh)</span></a>
+ <span class="menu-text">C shell (tcsh 6.24)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1486,7 +1486,7 @@ div.csl-indent {
 <section id="assessment" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="assessment"><span class="header-section-number">1</span> Assessment</h2>
 <p>This page assesses CQL (Apache Cassandra 5.0) in five parts: <strong>core coupling</strong> — what the language’s own constructs force; <strong>ecosystem coupling</strong> — what the surrounding platform, tooling, and community cost; <strong>engineering readiness</strong> — whether the artifact can be reproduced, verified, observed, worked in quickly, connected to other languages, and governed openly; the <strong>profile</strong> — the unscored facts a score cannot express; and the <strong>scoring detail</strong> — the mechanism marks and the arithmetic behind every score. A ✅ bullet marks a construct that helps. A ⚠️ or ❌ bullet marks a cost; the scoring model does not price every cost named here.</p>
-<p><strong>Core coupling 77.4/100</strong> · <strong>Ecosystem coupling 46.1/100</strong> · <strong>Engineering readiness 70.2/100</strong></p>
+<p><strong>Core coupling 77.4/100</strong> · <strong>Ecosystem coupling 46.1/100</strong> · <strong>Engineering readiness 59.1/100</strong></p>
 <section id="core-coupling" class="level3" data-number="1.1">
 <h3 data-number="1.1" class="anchored" data-anchor-id="core-coupling"><span class="header-section-number">1.1</span> Core coupling</h3>
 <section id="type" class="level4" data-number="1.1.1">
@@ -1507,7 +1507,7 @@ div.csl-indent {
 <li>✅ <strong>The schema declares the storage order</strong>: CREATE TABLE names the partition key and clustering columns, and the row layout on disk follows the declaration</li>
 <li>❌ <strong>Rows mutate in place</strong>: UPDATE SET rewrites columns, counters increment through UPDATE, and there is no immutability option in the language (C2)</li>
 <li>❌ <strong>No validating constructor</strong>: collection literals build maps, sets, and lists from bare terms, and a bad element — a missing list position, an unbindable marker — surfaces as a server-side error at execution (C4)</li>
-<li>❌ <strong>Default order is the storage order</strong>: a SELECT returns rows in clustering order, ORDER BY exists only over clustering columns, and no clause pins an order the partition layout does not already give (C5)</li>
+<li>❌ <strong>Default order across partitions is the partitioner’s token order</strong>: Within a partition the clustering order is fixed, but across partitions a SELECT returns rows in an order the query cannot state or rely on (C5)</li>
 <li>⚠️ <strong>List appends read like values</strong>: scores = scores + [14, 21] mutates a stored list, the docs mark append and prepend non-idempotent, and a timed-out retry may add the value twice</li>
 </ul>
 </section>
@@ -1544,10 +1544,10 @@ div.csl-indent {
 <section id="trade-offs-not-coupling" class="level4" data-number="1.1.7">
 <h4 data-number="1.1.7" class="anchored" data-anchor-id="trade-offs-not-coupling"><span class="header-section-number">1.1.7</span> Trade-offs (not coupling)</h4>
 <ul>
-<li><strong>Partition-keyed design is the language’s bargain</strong>: WHERE bound to the PRIMARY KEY buys predictable reads at known cost, and the price is that ad-hoc analytics needs a second table — a materialized view — built and repaired through the same language</li>
+<li><strong>Partition-keyed design is the language’s bargain</strong>: WHERE bound to the PRIMARY KEY buys predictable reads at known cost; the price is that compaction, repair, and hot-partition balancing scale with the data model rather than with the query</li>
 <li><strong>LWT pays a consensus round per partition</strong>: IF EXISTS conditions serialize updates and answer [applied], and the same mechanism keeps range-wide conditions out of CQL until Accord lands in 6.0</li>
-<li><strong>Counters traded atomicity for convergence</strong>: counter updates are non-idempotent last-writer merges, documented as un-retryable after a timeout, where a plain column write is idempotent by design</li>
-<li><strong>5.0 extended the language while its function surface contracted</strong>: the vector type, Storage-Attached Indexes, and Dynamic Data Masking arrived, the JavaScript UDF line reached removal, and Java UDFs ship sandboxed and switched off by default — what a 4.x-era query can express and what a 5.0-era query can express are not the same set</li>
+<li><strong>Counters traded atomicity for convergence</strong>: Counter updates merge by last-writer rules; the price is that counter reasoning follows a separate consistency model from ordinary columns</li>
+<li><strong>5.0 extended the language while its function surface contracted</strong>: The vector type, Storage-Attached Indexes, and Dynamic Data Masking arrived; the price is that a DBA must audit sandboxed, opt-in UDFs separately from the query language</li>
 </ul>
 </section>
 </section>
@@ -1684,17 +1684,15 @@ div.csl-indent {
 <section id="reproducibility" class="level4" data-number="1.3.1">
 <h4 data-number="1.3.1" class="anchored" data-anchor-id="reproducibility"><span class="header-section-number">1.3.1</span> Reproducibility</h4>
 <ul>
-<li>✅ <strong>A statement is a request text</strong>: the same statement on the same cluster, schema, and version reproduces the same rows, and there is no build artifact (Y1)</li>
-<li>✅ <strong>Drivers are pinned by registry versions</strong>: the Java driver ships on Maven Central with release versions (4.19.4 in late 2026), and a project pins it as an ordinary dependency (Y14)</li>
-<li>⚠️ <strong>The deployment is the result’s home</strong>: a read reproduces on the cluster’s token ring, replication, and version, not on the statement text alone</li>
+<li>❌ <strong>Driver packages are built artifacts</strong>: The query text itself needs no build, but the driver a program ships with is compiled and published, and its build is not byte-reproducible by default (Y1)</li>
 </ul>
 </section>
 <section id="supply-chain" class="level4" data-number="1.3.2">
 <h4 data-number="1.3.2" class="anchored" data-anchor-id="supply-chain"><span class="header-section-number">1.3.2</span> Supply chain</h4>
 <ul>
 <li>❌ <strong>Published libraries carry no signed provenance by default</strong>: drivers on Maven Central, PyPI, and npm name their publishers, and a consumer trusts the package installed (Y3)</li>
-<li>✅ <strong>Maven Central, PyPI, npm, and the Go module proxy namespace every package</strong>, so there is no flat namespace to hijack (Y4)</li>
-<li>✅ <strong>Advisories are published</strong>: the Apache Security Base and the project’s security page carry Cassandra CVEs against releases, and the GitHub advisory database covers the driver packages (Y16)</li>
+<li>❌ <strong>Drivers live on flat registries</strong>: npm and PyPI present a single flat name space for unscoped packages, so a dependency name can be confused or claimed (Y4)</li>
+<li>✅ <strong>Advisories are published</strong>: the Apache Security Base and the project’s security page carry Cassandra CVEs against releases, and the GitHub advisory database tracks the ecosystem (Y16)</li>
 </ul>
 </section>
 <section id="observability" class="level4" data-number="1.3.3">
@@ -1745,14 +1743,14 @@ div.csl-indent {
 <h4 data-number="1.4.2" class="anchored" data-anchor-id="ai-and-agent-readiness"><span class="header-section-number">1.4.2</span> AI and agent readiness</h4>
 <p><em>What this axis asks: how well does a coding model and an agent work in this language?</em></p>
 <ul>
-<li>✅ A well-documented SQL-shaped language: models write INSERT and SELECT reliably, and the partition-key restriction — WHERE bound to the PRIMARY KEY, ALLOW FILTERING — is where generated queries go wrong.</li>
+<li>⚠️ A well-documented SQL-shaped language: models write INSERT and SELECT reliably, and the partition-key restriction — WHERE bound to the PRIMARY KEY, ALLOW FILTERING — is where generated queries go wrong.</li>
 </ul>
 </section>
 <section id="safety-certification" class="level4" data-number="1.4.3">
 <h4 data-number="1.4.3" class="anchored" data-anchor-id="safety-certification"><span class="header-section-number">1.4.3</span> Safety certification</h4>
 <p><em>What this axis asks: is there a certified or standards-qualified path to a safety-critical system?</em></p>
 <ul>
-<li>⚠️ No certified path; the reliability record is the store’s replication and repair design, declared in the DDL and audited outside the language.</li>
+<li>❌ No certified path; the reliability record is the store’s replication and repair design, declared in the DDL and audited outside the language.</li>
 </ul>
 </section>
 </section>
@@ -2581,8 +2579,8 @@ div.csl-indent {
 <td><code>Y1</code></td>
 <td>build not reproducible</td>
 <td>context</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: right;">−15</td>
 </tr>
 <tr class="even">
 <td></td>
@@ -2614,7 +2612,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>0</strong></td>
+<td style="text-align: right;"><strong>−8.8 (−15)</strong></td>
 </tr>
 <tr class="even">
 <td><strong>Supply chain</strong></td>
@@ -2629,8 +2627,8 @@ div.csl-indent {
 <td><code>Y4</code></td>
 <td>registry without namespacing</td>
 <td>context</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: right;">−4</td>
 </tr>
 <tr class="even">
 <td></td>
@@ -2646,7 +2644,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>−8.8 (−15)</strong></td>
+<td style="text-align: right;"><strong>−11.1 (−19)</strong></td>
 </tr>
 <tr class="even">
 <td><strong>Observability</strong></td>
@@ -2778,7 +2776,7 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
-<p><strong>Engineering readiness score: 70.2/100</strong> — 51 of the 171 inventory points are present, so the axis cost is 100 × 51 ÷ 171 = 29.8 and the score is 100 − 29.8. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
+<p><strong>Engineering readiness score: 59.1/100</strong> — 70 of the 171 inventory points are present, so the axis cost is 100 × 70 ÷ 171 = 40.9 and the score is 100 − 40.9. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
 <p><strong>Verdict:</strong> CQL is SQL-shaped syntax on a storage model that refuses the relational bargain: WHERE is bound to the PRIMARY KEY, joins do not exist, and ad-hoc filters are a documented full scan behind ALLOW FILTERING. The language’s costs are that bargain’s own surface — statements with no effects, null as a plain value, no module boundary, list and counter semantics documented as non-idempotent, aggregates documented as overflowing their input type, and a custom type that is a Java class name on the node’s classpath. Its evolution is the engine’s roadmap: 5.0 added the vector type, Storage-Attached Indexes, and Dynamic Data Masking, and ships its function surface sandboxed and switched off by default with the script languages of the 2.x era removed from the grammar’s reach. Main strengths: a fully public grammar and types reference, Apache governance with two open implementations, named parameters in the grammar itself, and published drivers in six languages. Main weaknesses: no query-test harness in the language, no plan tool in the 5.0 command list, no conformance suite between engines, tooling split across Cassandra, ScyllaDB, and DataStax surfaces, and restrictions that make the data model a prerequisite for writing a correct query.</p>
 <!-- formal-development -->
 <hr>

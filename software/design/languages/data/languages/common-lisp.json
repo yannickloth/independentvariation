@@ -16,7 +16,7 @@
   "presenceOrder": 38,
   "presenceList": {
     "core": "T1, T3, T4, T5, T8, T12, T14, C1, C2, C5, C6, M2, M3, M4, Er2, K4, K6",
-    "meta": "R2, Ec3, V7, L1, S3",
+    "meta": "R2, Ec3, V7, L1, S3, Q2",
     "readiness": "Y1, Y2, Y3, Y4, Y5, Y6, Y10, Y14, Y16"
   },
   "matrixOrder": 9,
@@ -107,7 +107,7 @@
     "G3": false,
     "G4": false,
     "Q1": false,
-    "Q2": false,
+    "Q2": true,
     "Q3": false,
     "Y1": true,
     "Y2": true,
@@ -156,7 +156,7 @@
         "mechanism": "T5"
       },
       {
-        "kind": "caution",
+        "kind": "cost",
         "text": "**Operators are ordinary functions**: `+` and `slot-value` can be redefined or shadowed, so a reader must resolve a symbol from the current package",
         "mechanism": "T8"
       },
@@ -164,11 +164,21 @@
         "kind": "enabling",
         "text": "**CLOS decouples polymorphism from a class hierarchy**: A `defgeneric` method specialises on any number of argument types, so behaviour is not owned by one class",
         "mechanism": null
+      },
+      {
+        "kind": "cost",
+        "mechanism": "T12",
+        "text": "**A function's side effects are not in its type**: The argument and return types say nothing about files, streams, or mutable globals it touches"
+      },
+      {
+        "kind": "cost",
+        "mechanism": "T14",
+        "text": "**The foreign boundary is an unchecked declaration**: `defcfun` states argument order, layout, and ownership by hand, and neither compiler validates the C side's agreement"
       }
     ],
     "construction": [
       {
-        "kind": "cost",
+        "kind": "caution",
         "text": "**Global functions are the default**: `defun` interns a function in the current package, so two modules that define the same name collide unless they use separate packages",
         "mechanism": null
       },
@@ -179,8 +189,8 @@
       },
       {
         "kind": "cost",
-        "text": "**Special variables create implicit dependencies (C1)**: A `defvar` or `defparameter` marked special is dynamically scoped, so a binding is visible to every function in the dynamic extent, not only the lexical one",
-        "mechanism": null
+        "text": "**Special variables create implicit dependencies**: A `defvar` or `defparameter` marked special is dynamically scoped, so a caller far from the binding can change the value a function sees",
+        "mechanism": "C1"
       },
       {
         "kind": "enabling",
@@ -304,14 +314,14 @@
         "mechanism": null
       },
       {
-        "kind": "caution",
-        "text": "**Shared mutable state needs an explicit lock discipline**: With no ownership model, correct synchronisation is the programmer's responsibility",
-        "mechanism": null
-      },
-      {
         "kind": "cost",
         "text": "**A thread is an operating-system thread**: SBCL's `sb-thread` reserves one per task",
         "mechanism": "K6"
+      },
+      {
+        "kind": "cost",
+        "mechanism": "K4",
+        "text": "**Spawned work has no lifetime scope**: `sb-thread:make-thread` returns a thread with no block that joins it, so work can outlive the scope that started it"
       }
     ],
     "platform": [
@@ -554,7 +564,7 @@
       {
         "kind": "cost",
         "text": "**Dynamic typing permits type-confusion bugs**: A value of the wrong type is a run-time error, and an unchecked path can act on the wrong shape",
-        "mechanism": null
+        "mechanism": "Q2"
       },
       {
         "kind": "caution",
@@ -651,14 +661,11 @@
     ]
   },
   "tradeoffs": [
-    "**Parentheses are the price of homoiconicity**: The uniform S-expression is what makes macros possible, and the readability trade is deliberate",
-    "**Dynamic typing is a scope decision**: No declarations suit interactive development in a running image, and the run-time checks follow from that choice",
-    "**The large standard library is a design value**: ANSI CL defines `format`, `loop`, CLOS, and a condition system in the standard itself",
-    "**Implementation extensions are a portability trade**: `sb-ext`, `ext`, and `mp` packages buy capability at the cost of portability, by choice",
-    "**The frozen standard is a stability trade**: ANSI X3.226-1994 has never been revised, which keeps existing code stable and freezes the language",
-    "**Lisp is not a systems language**: The image-based, collector-reliant model assumes a runtime host, which is a scope boundary rather than a defect"
+    "**Implementation extensions are a portability trade**: `sb-ext`, `ext`, and `mp` packages buy capability at the cost of portability, by choice rather than by the standard",
+    "**The condition system is the error model**: Non-local restarts are powerful; the price is that a caller must learn the restart protocol to use them",
+    "**The image is both REPL and artifact**: Interactive development keeps state in a running image; the price is that deployment must reproduce or detach from that state"
   ],
-  "verdict": "Common Lisp decouples syntax, dispatch, and error handling well: S-expressions make code and data one representation, macros expand notation without changing the evaluator, CLOS methods dispatch on any number of argument types, and the condition system separates signalling, handling, and restarting. Core coupling stays high because typing is dynamic, global functions and special variables tie modules together implicitly, and every value lives on a collected heap. The platform dimension is middling: several mature native compilers plus Quicklisp and ASDF for distribution, but a small ecosystem fragmented across implementations, a standard frozen since 1994, and a steep learning curve built on parentheses and macros.",
+  "verdict": "Common Lisp decouples syntax, dispatch, and error handling well: S-expressions make code and data one representation, macros expand notation without changing the evaluator, CLOS methods dispatch on any number of argument types, and the condition system separates signalling, handling, and restarting. Core coupling stays high because typing is dynamic, global functions and special variables are visible everywhere; packages are the opt-in boundary, and every value lives on a collected heap. The platform dimension is middling: several mature native compilers plus Quicklisp and ASDF for distribution, but a small ecosystem fragmented across implementations, a standard frozen since 1994, and a steep learning curve built on parentheses and macros.",
   "verdictExtra": [],
   "presenceListAuthored": true,
   "profile": {
@@ -671,7 +678,7 @@
       "text": "Sparse training data: models write it unreliably [@joel2025lowresource]."
     },
     "safety": {
-      "kind": "caution",
+      "kind": "cost",
       "text": "No certified or standards-qualified path for safety-critical systems."
     }
   },

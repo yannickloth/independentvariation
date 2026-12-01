@@ -15,7 +15,7 @@
   "presenceOrder": 19,
   "presenceList": {
     "core": "T1, T3, T4, T5, T8, T12, T14, C5, M2, M3, M4, Er2, K4, T15",
-    "meta": "R3, Ec3, V7, L1",
+    "meta": "R3, Ec3, V7, L1, S3",
     "readiness": "Y1, Y2, Y4, Y5, Y10, Y17, Y13"
   },
   "matrixOrder": 8,
@@ -100,7 +100,7 @@
     "L3": false,
     "S1": false,
     "S2": false,
-    "S3": false,
+    "S3": true,
     "G1": false,
     "G2": false,
     "G3": false,
@@ -380,7 +380,7 @@
       },
       {
         "kind": "caution",
-        "text": "**Build conventions differ between teams**: Leiningen, `deps.edn`/`tools.deps`, and `babashka` coexist, so project layouts vary",
+        "text": "**The build tools target one language**: Leiningen, tools.deps, and babashka differ in layout convention, not in language, so a project picks its layout, not its dialect",
         "mechanism": null
       },
       {
@@ -492,9 +492,9 @@
         "mechanism": null
       },
       {
-        "kind": "caution",
+        "kind": "cost",
         "text": "**Delimiters are dense**: Deep nesting is hard to read without an editor that matches parentheses",
-        "mechanism": null
+        "mechanism": "S3"
       },
       {
         "kind": "caution",
@@ -520,7 +520,7 @@
       },
       {
         "kind": "caution",
-        "text": "**No compiler check finds a broken call site**: With dynamic typing the test suite, not the compiler, catches it",
+        "text": "**No compiler check finds a broken call site**: With dynamic typing the test suite, not the compiler, catches it — unless a `spec` check is instrumented where the boundary matters",
         "mechanism": null
       }
     ],
@@ -542,7 +542,7 @@
       },
       {
         "kind": "caution",
-        "text": "**`eval` of constructed data is code execution**: `clojure.core/read-string` can run reader macros, so untrusted input must not reach `read` or `eval`",
+        "text": "**`eval` and `read-string` are metaprogramming, not the data path**: They execute code-as-data by design; untrusted input must never reach them, and the ordinary data path never calls them",
         "mechanism": null
       },
       {
@@ -605,12 +605,10 @@
     ]
   },
   "tradeoffs": [
-    "**Dynamic typing is a deliberate trade**: No declarations speed construction and suit a REPL-first workflow, at the cost of run-time type checking",
-    "**Lisp syntax is the price of homoiconicity**: Parentheses and prefix notation buy code-as-data, which is what macros need",
+    "**Homoiconicity is the macro substrate**: Code-as-data is what macros need; the price is that a macro rewrites programs as data, so a reader meets two languages — the surface and the expansion",
     "**Simple versus easy is a design value**: Hickey's distinction favours composable values over convenient wrappers, and that choice shapes the standard library rather than forcing a dependency",
-    "**A hosted language inherits its host's trade-offs**: JVM start-up and collection come from the platform choice, not from a mechanism of the language",
-    "**REPL-driven development assumes a running image**: The workflow favours exploration and interactive work, which is a team scope decision",
-    "**Clojure is not a systems language**: It assumes a host VM and a collector, which is a scope boundary rather than a defect"
+    "**A hosted language inherits its host's start-up**: The JVM's boot cost comes with the platform; the price is a cold start that a short-lived command's latency budget feels",
+    "**REPL-driven development assumes a running image**: The workflow favours exploration and interactive work, which is a team scope decision"
   ],
   "verdict": "Clojure removes a large class of coupling in its own constructs: immutable values by default, protocols that add behaviour without a class hierarchy, atoms, refs, and agents for the three coordination styles, STM for coordinated change, and macros for extending syntax. Core coupling stays moderate because typing is dynamic, so a mismatch is caught at run time rather than at compile time, and because every value lives on a JVM heap with a collector. The platform and ecosystem dimension is the stronger half: full access to the JVM library base, a stable core, and ClojureScript for the browser, at the cost of JVM start-up, a library base smaller than Java's, and a steep combination of Lisp syntax, functional style, and JVM integration.",
   "verdictExtra": [],
@@ -625,7 +623,7 @@
       "text": "Moderate training data: models write it competently, with measurable language-specific weakness [@joel2025lowresource]."
     },
     "safety": {
-      "kind": "caution",
+      "kind": "cost",
       "text": "No certified or standards-qualified path for safety-critical systems."
     }
   },

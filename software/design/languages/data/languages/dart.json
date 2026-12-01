@@ -15,7 +15,7 @@
   "displayOrder": 14,
   "presenceOrder": 13,
   "presenceList": {
-    "core": "T12, T13, T14, C6, M2, M3, M4, Er2, K3, K4, T15",
+    "core": "T12, T13, T14, C6, M2, M3, M4, Er2, K3, K4, T15, T8, C2",
     "meta": "R2, Ec3, V7, Q4",
     "readiness": "Y1, Y3, Y4, Y5, Y17"
   },
@@ -46,7 +46,7 @@
     "T5": false,
     "T6": false,
     "T7": false,
-    "T8": false,
+    "T8": true,
     "T9": false,
     "T10": false,
     "T11": false,
@@ -54,7 +54,7 @@
     "T13": true,
     "T14": true,
     "C1": false,
-    "C2": false,
+    "C2": true,
     "C3": false,
     "C4": false,
     "C5": false,
@@ -175,6 +175,11 @@
         "kind": "cost",
         "text": "String is documented as UTF-16 code units; length counts units",
         "mechanism": "T15"
+      },
+      {
+        "kind": "cost",
+        "mechanism": "T8",
+        "text": "**Operators can be redefined**: `==`, `[]`, and a small set of operators are given meaning by the class that declares them, so a reader checks the type to know what `a == b` does"
       }
     ],
     "construction": [
@@ -212,6 +217,11 @@
         "kind": "cost",
         "text": "**One value, many names**: every Dart object is reached by reference; a field, a parameter, and a closure share one instance, and const pins the binding, not the object",
         "mechanism": "C6"
+      },
+      {
+        "kind": "cost",
+        "mechanism": "C2",
+        "text": "**Bindings are mutable by default**: `var` names a value that can be reassigned; `final` is the opt-in discipline"
       }
     ],
     "memory": [
@@ -615,12 +625,12 @@
       {
         "kind": "enabling",
         "text": "Dart DevTools ships with the SDK.",
-        "mechanism": "Y13"
+        "mechanism": null
       },
       {
         "kind": "enabling",
         "text": "dart run starts with no build.",
-        "mechanism": "Y7"
+        "mechanism": null
       },
       {
         "kind": "caution",
@@ -642,27 +652,24 @@
     ]
   },
   "tradeoffs": [
-    "**The ecosystem outside Flutter is small**: Most packages target Flutter, so a non-UI project has fewer libraries; this is a community outcome, not a language mechanism",
-    "**Null-safety migration of old packages is unfinished**: An unmigrated package carries an unsound boundary, and opting out with a `// @dart=2.x` comment is a legacy choice",
+    "**Null safety is sound once enabled**: The type system removes null dereferences in migrated code; the price is that an unmigrated package carries an unsound boundary and a `// @dart=2.x` comment is a legacy opt-out",
     "**JIT in development and AOT in production is a tooling split**: Hot reload needs the JIT, and a release build needs the AOT compiler",
-    "**Familiar syntax is a familiarity choice**: The C-style grammar is close to Java and TypeScript, which lowers the barrier but is not a coupling property",
-    "**`dart:ffi` reaches native code**: FFI is an explicit escape hatch, so the memory-safety guarantees of managed code do not extend across it",
-    "**Dart is a general-purpose language with a UI-heavy reputation**: The reputation follows Flutter, not a scope limit in the language"
+    "**The event loop keeps I/O simple**: A single event loop sequences async work; the price is that CPU-bound work must move to an isolate to avoid blocking the UI"
   ],
   "verdict": "Dart's design yields moderate language-imposed coupling. Sound null safety, inference, records, patterns, and sealed classes decouple the type from absence and from shape, and isolates remove shared-memory races entirely. Main strengths: AOT native compilation with fast startup, an explicit `late` and `factory` construction model, and a compiler that rejects null-safety faults before the program runs. Main weaknesses: the collector and the absence of RAII make resource release non-deterministic, exceptions are unchecked, there is no race detection inside an isolate, and the package ecosystem is small outside Flutter.",
   "verdictExtra": [],
   "presenceListAuthored": true,
   "profile": {
     "energy": {
-      "kind": "caution",
+      "kind": "cost",
       "text": "Runs on a virtual machine, above native code in the energy and time benchmarks [@pereira2017energy]; a causal re-analysis attributes most of the gap to execution time [@vankempen2025green]."
     },
     "ai-readiness": {
       "kind": "caution",
-      "text": "Moderate training data: models write it competently, with measurable language-specific weakness [@joel2025lowresource]."
+      "text": "Moderate agent readiness: models write Dart competently, but multi-step tool use and library selection still need guidance"
     },
     "safety": {
-      "kind": "caution",
+      "kind": "cost",
       "text": "No certified or standards-qualified path for safety-critical systems."
     }
   },

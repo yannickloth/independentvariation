@@ -569,7 +569,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/application/ada.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Ada (2022 / 2012)</span></a>
+ <span class="menu-text">Ada (2022)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1178,7 +1178,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/shells-automation/c-shell.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">C shell (csh 8.2 / tcsh)</span></a>
+ <span class="menu-text">C shell (tcsh 6.24)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1495,7 +1495,7 @@ div.csl-indent {
 <section id="assessment" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="assessment"><span class="header-section-number">1</span> Assessment</h2>
 <p>This page assesses Crystal in five parts: <strong>core coupling</strong> — what the language’s own constructs force; <strong>ecosystem coupling</strong> — what the surrounding platform, tooling, and community cost; <strong>engineering readiness</strong> — whether the artifact can be reproduced, verified, observed, worked in quickly, connected to other languages, and governed openly; the <strong>profile</strong> — the unscored facts a score cannot express; and the <strong>scoring detail</strong> — the mechanism marks and the arithmetic behind every score. A ✅ bullet marks a construct that helps. A ⚠️ or ❌ bullet marks a cost; the scoring model does not price every cost named here.</p>
-<p><strong>Core coupling 73.7/100</strong> · <strong>Ecosystem coupling 87.9/100</strong> · <strong>Engineering readiness 59.1/100</strong></p>
+<p><strong>Core coupling 73.7/100</strong> · <strong>Ecosystem coupling 87.9/100</strong> · <strong>Engineering readiness 50.3/100</strong></p>
 <section id="core-coupling" class="level3" data-number="1.1">
 <h3 data-number="1.1" class="anchored" data-anchor-id="core-coupling"><span class="header-section-number">1.1</span> Core coupling</h3>
 <section id="type" class="level4" data-number="1.1.1">
@@ -1571,12 +1571,10 @@ div.csl-indent {
 <section id="trade-offs-not-coupling" class="level4" data-number="1.1.7">
 <h4 data-number="1.1.7" class="anchored" data-anchor-id="trade-offs-not-coupling"><span class="header-section-number">1.1.7</span> Trade-offs (not coupling)</h4>
 <ul>
-<li><strong>Ruby-like syntax with compile-time typing is the design bet</strong>: Readability with safety, and the price is a long compile</li>
+<li><strong>Ruby-like syntax with compile-time typing is the design bet</strong>: Readability with safety; the price is that the compiler rejects programs a more permissive type system would accept</li>
 <li><strong>A single-threaded runtime by default is a deliberate choice</strong>: Simplicity and predictable behaviour before parallel throughput</li>
 <li><strong>Compile-time macros instead of runtime monkey-patching</strong>: The flexibility is available at the build, not after it</li>
-<li><strong>The conservative collector is a pragmatic pick</strong>: There is no borrow checker to satisfy, and the cost is a collector that can pause</li>
-<li><strong>The small ecosystem is an adoption fact</strong>: A market outcome, not a construction of the language</li>
-<li><strong>Limited IDE support is a tooling fact</strong>: An editor plugin cannot infer the whole program as the compiler does</li>
+<li><strong>Type inference vs.&nbsp;explicit declarations</strong>: The compiler fills in types; the price is that a reader may need tooling to learn the inferred type of a name</li>
 </ul>
 </section>
 </section>
@@ -1589,7 +1587,6 @@ div.csl-indent {
 <li>✅ <strong>There is no interpreter and no JIT warm-up</strong>: A compiled binary starts and stays at its compiled speed</li>
 <li>✅ <strong>The whole program is visible to the compiler</strong>: The compiler sees every call site, so it can inline and devirtualise across files</li>
 <li>✅ <strong>Concrete types dispatch directly</strong>: When the type is known, a method call is a direct call, and a union type dispatches on a type identifier</li>
-<li>⚠️ <strong>Compile time is long</strong>: Whole-program type inference and LLVM optimisation make a build heavy, which slows the edit-build-run loop</li>
 </ul>
 </section>
 <section id="ecosystem" class="level4" data-number="1.2.2">
@@ -1634,7 +1631,6 @@ div.csl-indent {
 <li>✅ <strong>The standard library reads like the language</strong>: The same block and <code>?</code> conventions appear throughout</li>
 <li>⚠️ <strong>Flow-sensitive typing is the real subject</strong>: A union type and <code>Nil</code> narrowing must be understood to use the language well</li>
 <li>⚠️ <strong>The macro system is a second language</strong>: Compile-time macros use their own <code>{% %}</code> and <code>{ }</code> syntax</li>
-<li>⚠️ <strong>The build loop is slow</strong>: A long compile makes each experiment expensive</li>
 </ul>
 </section>
 <section id="syntax" class="level4" data-number="1.2.6">
@@ -1656,7 +1652,6 @@ div.csl-indent {
 <li>✅ <strong>The compiler checks the test code</strong>: A spec that calls a method with the wrong type fails the build</li>
 <li>✅ <strong>The <code>?</code> and <code>!</code> convention carries into assertions</strong>: Absence is tested explicitly rather than caught as an exception</li>
 <li>⚠️ <strong>The standard library has no mocking layer</strong>: A double, a stub, or a property test comes from a third-party shard</li>
-<li>⚠️ <strong>The compile time is paid again for the spec target</strong>: A slow build slows the test loop as well</li>
 </ul>
 </section>
 <section id="security" class="level4" data-number="1.2.8">
@@ -1727,6 +1722,9 @@ div.csl-indent {
 <h4 data-number="1.3.4" class="anchored" data-anchor-id="feedback"><span class="header-section-number">1.3.4</span> Feedback</h4>
 <ul>
 <li>❌ No debugger ships with the compiler. (Y13)</li>
+<li>❌ <strong>The build is slow</strong>: Whole-program type inference and LLVM optimisation make a build heavy, which slows the edit-build-run loop (Y7)</li>
+<li>❌ <strong>The compile time is paid again for the spec target</strong>: A slow build slows the test loop as well (Y7)</li>
+<li>❌ <strong>The build loop is slow</strong>: A long compile makes each experiment expensive (Y7)</li>
 </ul>
 </section>
 <section id="interop" class="level4" data-number="1.3.5">
@@ -2698,8 +2696,8 @@ div.csl-indent {
 <td><code>Y7</code></td>
 <td>slow build</td>
 <td>context</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: right;">−15</td>
 </tr>
 <tr class="odd">
 <td></td>
@@ -2723,7 +2721,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>−4.7 (−8)</strong></td>
+<td style="text-align: right;"><strong>−13.5 (−23)</strong></td>
 </tr>
 <tr class="even">
 <td><strong>Interop</strong></td>
@@ -2791,7 +2789,7 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
-<p><strong>Engineering readiness score: 59.1/100</strong> — 70 of the 171 inventory points are present, so the axis cost is 100 × 70 ÷ 171 = 40.9 and the score is 100 − 40.9. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
+<p><strong>Engineering readiness score: 50.3/100</strong> — 85 of the 171 inventory points are present, so the axis cost is 100 × 85 ÷ 171 = 49.7 and the score is 100 − 49.7. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
 <p><strong>Verdict:</strong> Crystal’s design separates what the language itself controls, and the score is held back mainly by the runtime it inherits. The Memory dimension carries the largest cost, because the collector schedules its own pauses, no destructor is tied to a scope, and no ownership or borrow check exists; manual synchronisation and unchecked exceptions are the other significant marks. Inference gives static types with a light syntax, <code>Nil</code> and union types make absence and alternatives explicit, and compile-time macros keep metaprogramming out of the runtime. Main strengths: a high platform and ecosystem score, native binaries from the LLVM backend, and a C library reachable through a <code>lib</code> declaration. Main weaknesses: the package ecosystem is niche, Windows support lags, the compile is slow, and the default runtime runs one fiber at a time.</p>
 <!-- formal-development -->
 <hr>

@@ -5,7 +5,7 @@
   "family": "ada",
   "assessedAs": "Ada",
   "version": "2022",
-  "title": "Ada (2022 / 2012)",
+  "title": "Ada (2022)",
   "indexLabel": "Ada (2022)",
   "group": "application",
   "released": "2023-05",
@@ -14,7 +14,7 @@
   "displayOrder": 4,
   "presenceOrder": 4,
   "presenceList": {
-    "core": "T8, T12, T14, C2, C6, C7, Er6, Er4, P4",
+    "core": "T8, T12, T14, C2, C6, C7, M4, Er6, Er4, P4",
     "meta": "Ec3, Ec8, V4, V7, L1, L2, S1",
     "readiness": "Y1, Y2, Y3, Y4, Y5, Y6, Y10, Y14, Y16"
   },
@@ -56,7 +56,7 @@
     "M1": false,
     "M2": false,
     "M3": false,
-    "M4": false,
+    "M4": true,
     "M5": false,
     "M6": false,
     "Er6": true,
@@ -193,7 +193,7 @@
       },
       {
         "kind": "caution",
-        "text": "**Library-level variables share one elaboration order**: A variable declared in a package body is initialised once, so a client's behaviour depends on when that elaboration runs",
+        "text": "**Library-level variables share one elaboration order**: A variable declared in a package body is initialised once, and the Reference Manual defines the order while `pragma Elaborate` pins it — a client's behaviour still depends on when that elaboration runs",
         "mechanism": null
       },
       {
@@ -230,13 +230,13 @@
       },
       {
         "kind": "caution",
-        "text": "**`Unchecked_Deallocation` is manual**: An object created with `new` on the standard heap is released only by an explicit call to `Ada.Unchecked_Deallocation`, so lifetime is the programmer's duty",
+        "text": "**`Unchecked_Deallocation` is the manual escape hatch**: On the ordinary path a declared object is reclaimed at scope exit and a controlled type finalises deterministically; a heap object created with `new` is released only by an explicit call to `Ada.Unchecked_Deallocation`, and that object's lifetime is the programmer's duty",
         "mechanism": null
       },
       {
-        "kind": "caution",
+        "kind": "cost",
         "text": "**There is no ownership model**: An access value can outlive its designated object after a deallocation, and the compiler does not prevent it",
-        "mechanism": null
+        "mechanism": "M4"
       },
       {
         "kind": "enabling",
@@ -550,7 +550,7 @@
       },
       {
         "kind": "caution",
-        "text": "**No test framework is in the language**: AUnit and `gnattest` are tools, so a suite couples to the GNAT toolchain",
+        "text": "**The test framework is tooling, not a language construct**: AUnit and `gnattest` ship with the GNAT toolchain, so a suite couples to that toolchain rather than to the language",
         "mechanism": null
       }
     ],
@@ -680,11 +680,10 @@
     ]
   },
   "tradeoffs": [
-    "**Verbosity is a deliberate trade**: `begin`/`end` pairs and spelled-out names make each construct readable at the cost of keystrokes; that is a style choice, not a dependency forced on a caller",
     "**Restricted profiles are a scope decision**: `pragma Profile (Ravenscar)` removes dynamic task creation to make a program analysable, trading flexibility for a schedulability bound",
-    "**No garbage collector is a scope decision**: The standard leaves reclamation to the program, which suits real-time work and gives up the convenience of a collector",
-    "**Ada is not a scripting language**: Compilation and the Alire package manager assume a build step, which is a scope boundary rather than a defect",
-    "**Certification effort is a process cost**: DO-178C evidence follows from the domain's safety obligation, not from a property of the language"
+    "**No collector is a scope decision**: Real-time work needs no pause, and the price is the convenience of a collector; scope exit and controlled types reclaim storage on the ordinary path",
+    "**Ahead-of-time compilation is the model**: Native code runs with no interpreter in the loop; the price is a build step between the edit and the run",
+    "**A standards-qualified toolchain buys reusable evidence**: Qualified compilers and the annex structure carry a certification history with them; the price is the qualification effort itself"
   ],
   "verdict": "Ada's own constructs impose little coupling: strong static typing, package specification and body separation, generic units, tasking with protected objects, and Ada 2012 contracts each separate a caller from the thing it depends on. The cost sits in the platform and ecosystem dimension, where the language is verbose, the standard moves slowly, the library base is small, and tasking plus the Annexes take a long time to learn. For safety-critical and real-time work Ada is close to ideal; outside that niche the small ecosystem is the dominant cost.",
   "verdictExtra": [],

@@ -4,8 +4,8 @@
   "name": "C shell",
   "family": "c-shell",
   "assessedAs": "the C shell",
-  "version": "tcsh",
-  "title": "C shell (csh 8.2 / tcsh)",
+  "version": "tcsh 6.24",
+  "title": "C shell (tcsh 6.24)",
   "indexLabel": "C shell (csh 8.2 / tcsh)",
   "group": "shells-automation",
   "released": "2025-07-09",
@@ -14,8 +14,8 @@
   "displayOrder": 49,
   "presenceOrder": 48,
   "presenceList": {
-    "core": "T1, T4, T5, T6, T10, T11, T12, C1, C2, Er1, Er3, Er4, K5, P2",
-    "meta": "R1, Ec1, Ec3, G1, G2, G3, G4, Q2, Q4",
+    "core": "T1, T4, T5, T6, T10, T11, T12, C1, C2, M3, Er1, Er3, Er4, K5, P2",
+    "meta": "R1, Ec1, Ec3, G1, G2, G3, G4, Q2, Q3, Q4",
     "readiness": "Y3, Y5, Y6, Y8, Y9, Y10, Y17, Y13, Y14, Y18, Y15, Y16"
   },
   "matrixOrder": 11,
@@ -55,7 +55,7 @@
     "C7": false,
     "M1": false,
     "M2": false,
-    "M3": false,
+    "M3": true,
     "M4": false,
     "M5": false,
     "M6": false,
@@ -107,7 +107,7 @@
     "G4": true,
     "Q1": false,
     "Q2": true,
-    "Q3": false,
+    "Q3": true,
     "Y1": false,
     "Y2": false,
     "Y3": true,
@@ -222,6 +222,11 @@
         "kind": "enabling",
         "text": "**Word lists are the only aggregate**: There are no user-visible buffers or arenas, so memory layout never enters a script",
         "mechanism": null
+      },
+      {
+        "kind": "cost",
+        "text": "**Cleanup is not tied to a scope**: A file, a pipe, or a temporary file is released by an explicit command, and nothing runs when the script's block ends",
+        "mechanism": "M3"
       }
     ],
     "error": [
@@ -473,12 +478,12 @@
     "syntax": [
       {
         "kind": "caution",
-        "text": "**Block terminators disagree**: `if` closes with `endif`, `switch` with `endsw`, and `foreach` and `while` with `end`",
+        "text": "**Terminators name their constructs**: `endif`, `endsw`, and `end` each say what they close",
         "mechanism": null
       },
       {
         "kind": "caution",
-        "text": "**`set`, `setenv`, and `alias` follow different rules**: Three ways to bind a name use three argument conventions",
+        "text": "**Three namespaces, three commands**: `set` binds the shell, `setenv` the environment, and `alias` the command table",
         "mechanism": null
       },
       {
@@ -547,11 +552,6 @@
       },
       {
         "kind": "caution",
-        "text": "**`eval` and `$<` feed outside text to the parser**: Both re-enter the interpreter with text that is not validated",
-        "mechanism": null
-      },
-      {
-        "kind": "caution",
         "text": "**No restricted mode**: Csh offers no sandbox and no capability model, so a script's protection is the file permissions of its user",
         "mechanism": null
       },
@@ -574,6 +574,11 @@
         "kind": "cost",
         "text": "Arithmetic follows the C rule: overflow wraps, signed undefined",
         "mechanism": "Q4"
+      },
+      {
+        "kind": "cost",
+        "text": "**`eval` and `$<` re-enter the parser with outside text**: The interpreter executes the string as script, which is the injection path",
+        "mechanism": "Q3"
       }
     ],
     "governance": [
@@ -588,6 +593,11 @@
         "kind": "cost",
         "text": "**No contract the shell reads**: requirements live in the script text and the invocation, and the shell validates nothing",
         "mechanism": "Y18"
+      },
+      {
+        "kind": "cost",
+        "text": "**The interpreter is the toolchain and it is not pinned**: A script states no tcsh version, so the installed shell decides what runs",
+        "mechanism": "Y14"
       }
     ],
     "supplychain": [
@@ -629,6 +639,11 @@
         "kind": "caution",
         "text": "The C shell's own quoting and parsing quirks are the documented debugging burden.",
         "mechanism": null
+      },
+      {
+        "kind": "cost",
+        "text": "**An editor gets no language service**: The interpreter offers no protocol a checker can call, so feedback waits for the run",
+        "mechanism": "Y8"
       }
     ],
     "interop": [
@@ -647,10 +662,7 @@
   "tradeoffs": [
     "**Interactive first, scriptable second**: The design targets the terminal, so a weak scripting surface is a priority choice rather than a defect in the language",
     "**The C-like expression grammar is a deliberate borrowing**: `@` and `if ( expr )` give a C programmer a familiar evaluation model; the cost is a second grammar, not a forced dependency",
-    "**The 1993 freeze is a maintenance decision**: Original csh is complete and unmaintained while tcsh continues the line, so the freeze is a project decision rather than a coupling mechanism",
-    "**`set` and `setenv` are two commands by history**: The split mirrors the shell-variable and environment-variable distinction that every shell must represent somehow",
-    "**The ad-hoc parser is one implementation's shortcut**: A different implementation could parse the same language properly, so the parser defect is not part of the language contract",
-    "**csh is not a general-purpose language**: An interpreter plus a set of external commands is the assumed platform, which is a scope decision"
+    "**The 1993 freeze is a maintenance decision**: Original csh is complete and unmaintained while tcsh continues the line, so the freeze is a project decision rather than a coupling mechanism"
   ],
   "verdict": "The C shell gives the coupling profile of a word-based shell: values are words, names have one global scope, and an error is a global status word rather than a composable value, which keeps the core score low. Its own contributions are interactive — history, aliases, tilde notation, the directory stack, job control, and path hashing — and none of them separates concerns inside a script. The original shell has been frozen since 1993 and tcsh carries the line forward, so the language is stable but small, and tcsh-only extensions such as `set -r` and the completion system sit outside what a csh script may rely on.",
   "verdictExtra": [],
@@ -665,7 +677,7 @@
       "text": "Moderate training data: models write it competently, with measurable language-specific weakness [@joel2025lowresource]."
     },
     "safety": {
-      "kind": "caution",
+      "kind": "cost",
       "text": "No certified or standards-qualified path for safety-critical systems."
     }
   },

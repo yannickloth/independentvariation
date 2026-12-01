@@ -569,7 +569,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/application/ada.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Ada (2022 / 2012)</span></a>
+ <span class="menu-text">Ada (2022)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1178,7 +1178,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/shells-automation/c-shell.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">C shell (csh 8.2 / tcsh)</span></a>
+ <span class="menu-text">C shell (tcsh 6.24)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1488,17 +1488,17 @@ div.csl-indent {
 <section id="assessment" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="assessment"><span class="header-section-number">1</span> Assessment</h2>
 <p>This page assesses C in five parts: <strong>core coupling</strong> — what the language’s own constructs force; <strong>ecosystem coupling</strong> — what the surrounding platform, tooling, and community cost; <strong>engineering readiness</strong> — whether the artifact can be reproduced, verified, observed, worked in quickly, connected to other languages, and governed openly; the <strong>profile</strong> — the unscored facts a score cannot express; and the <strong>scoring detail</strong> — the mechanism marks and the arithmetic behind every score. A ✅ bullet marks a construct that helps. A ⚠️ or ❌ bullet marks a cost; the scoring model does not price every cost named here.</p>
-<p><strong>Core coupling 36.0/100</strong> · <strong>Ecosystem coupling 80.5/100</strong> · <strong>Engineering readiness 52.0/100</strong></p>
+<p><strong>Core coupling 40.3/100</strong> · <strong>Ecosystem coupling 78.9/100</strong> · <strong>Engineering readiness 47.4/100</strong></p>
 <section id="core-coupling" class="level3" data-number="1.1">
 <h3 data-number="1.1" class="anchored" data-anchor-id="core-coupling"><span class="header-section-number">1.1</span> Core coupling</h3>
 <section id="type" class="level4" data-number="1.1.1">
 <h4 data-number="1.1.1" class="anchored" data-anchor-id="type"><span class="header-section-number">1.1.1</span> Type</h4>
 <ul>
 <li>✅ <strong>Structs separate data</strong>: Pure data, no methods</li>
-<li>✅ <strong>Function pointers enable polymorphism</strong>: Can pass behavior as data</li>
+<li>⚠️ <strong>Function pointers pass behaviour as data</strong>: The manual substitute for an interface — the dispatch convention is the caller’s to maintain</li>
 <li>❌ <strong>No encapsulation</strong>: Everything is public</li>
 <li>❌ <strong>No generics</strong>: Void pointers couple to type casting</li>
-<li>✅ <strong>No inheritance</strong>: Can’t create coupled hierarchies</li>
+<li>⚠️ <strong>No hierarchy is built into the language</strong>: A struct has no base types, so no hierarchy is forced on a design; reuse is composition and convention</li>
 <li>❌ <strong>Header files couple</strong>: Includes create compilation dependencies</li>
 <li>❌ <strong>Macros couple</strong>: Preprocessor doesn’t respect scope</li>
 <li>❌ <strong>No namespaces</strong>: Global namespace pollution</li>
@@ -1507,7 +1507,7 @@ div.csl-indent {
 <section id="construction" class="level4" data-number="1.1.2">
 <h4 data-number="1.1.2" class="anchored" data-anchor-id="construction"><span class="header-section-number">1.1.2</span> Construction</h4>
 <ul>
-<li>✅ <strong>Explicit memory management</strong>: Allocation separate from initialization</li>
+<li>⚠️ <strong>Allocation and initialisation are separate steps</strong>: The program reserves storage and then fills it, so both steps are visible — no constructor builds a value into storage the caller chose</li>
 <li>✅ <strong>Designated initializers</strong>: Can initialize specific fields</li>
 <li>❌ <strong>No constructors</strong>: Manual initialization couples to usage</li>
 <li>❌ <strong>Global state common</strong>: Static variables couple modules</li>
@@ -1518,13 +1518,13 @@ div.csl-indent {
 <section id="memory" class="level4" data-number="1.1.3">
 <h4 data-number="1.1.3" class="anchored" data-anchor-id="memory"><span class="header-section-number">1.1.3</span> Memory</h4>
 <ul>
-<li>✅ <strong>Manual control enables precise memory strategy</strong>: Can separate memory management from logic</li>
-<li>✅ <strong>Explicit allocation/deallocation</strong>: malloc/free make lifetime visible</li>
+<li>⚠️ <strong>Manual control is total</strong>: The program states every reserve and release; the release decision is the programmer’s to keep correct on every path</li>
+<li>⚠️ <strong><code>malloc</code> and <code>free</code> are explicit</strong>: The statements that reserve and release storage are visible in the source; which pointer owns the storage stays untracked</li>
 <li>❌ <strong>No safety</strong>: Use-after-free, double-free, memory leaks all possible</li>
 <li>❌ <strong>No RAII</strong>: Must manually track and free resources</li>
 <li>✅ <strong>Predictable</strong>: No GC pauses, deterministic performance</li>
 <li>❌ <strong>Pointer arithmetic couples to memory layout</strong>: Buffer overruns couple to hardware, with no abstraction over memory</li>
-<li>✅ <strong>Custom allocators</strong>: Can decouple allocation strategy (arena, pool, etc.)</li>
+<li>⚠️ <strong>Custom allocators are conventions</strong>: An arena or a pool is a structure the program writes and maintains; the language records neither the ownership nor the free that any of them rely on</li>
 <li>❌ <strong>Undefined behavior on errors</strong>: Buffer overruns, null derefs, and other memory-safety violations are UB</li>
 <li>❌ <strong>Storage arrives uninitialized</strong>: reading an automatic object before initialization is undefined behaviour, and malloc returns bytes nobody wrote, so every read depends on a write the code must prove happened on every path (M5)</li>
 <li>❌ <strong>Bytes can be read as a type they never were</strong>: a union member, a pointer cast, or a <code>char*</code> read reinterprets storage with no check, and only the effective-type rule separates the honest puns from the undefined ones (M6)</li>
@@ -1534,7 +1534,7 @@ div.csl-indent {
 <section id="error" class="level4" data-number="1.1.4">
 <h4 data-number="1.1.4" class="anchored" data-anchor-id="error"><span class="header-section-number">1.1.4</span> Error</h4>
 <ul>
-<li>✅ <strong>Explicit error codes</strong>: Return values make errors visible</li>
+<li>⚠️ <strong>A failure travels by return value</strong>: The caller reads the code to learn the outcome, and nothing forces the check — silence reads as approval</li>
 <li>❌ <strong>No enforcement</strong>: Can ignore return values</li>
 <li>❌ <strong>errno couples</strong>: Global error state couples functions</li>
 <li>❌ <strong>NULL everywhere</strong>: Pointer errors couple all code</li>
@@ -1547,7 +1547,7 @@ div.csl-indent {
 <li>❌ <strong>pthreads manual</strong>: All synchronization explicit</li>
 <li>❌ <strong>Shared mutable state default</strong>: No protection</li>
 <li>❌ <strong>Data races are undefined behavior</strong>: No prevention</li>
-<li>⚠️ <strong>Explicit is predictable</strong>: At least coupling is visible</li>
+<li>⚠️ <strong>Explicit synchronisation is visible</strong>: The lock calls appear in the source — and nothing detects the missing one; the discipline is an unwritten agreement across files</li>
 <li>❌ <strong>A thread is an operating-system thread</strong>: <code>pthread_create</code> reserves one for the task’s whole life, and a blocked task holds it (K6)</li>
 </ul>
 </section>
@@ -1563,13 +1563,8 @@ div.csl-indent {
 <section id="trade-offs-not-coupling" class="level4" data-number="1.1.7">
 <h4 data-number="1.1.7" class="anchored" data-anchor-id="trade-offs-not-coupling"><span class="header-section-number">1.1.7</span> Trade-offs (not coupling)</h4>
 <ul>
-<li><strong>Power vs.&nbsp;Safety</strong>: Complete control couples to complete responsibility for safety</li>
-<li><strong>Simplicity vs.&nbsp;Safety</strong>: No abstractions means manual discipline required to control coupling</li>
-<li><strong>Performance vs.&nbsp;Correctness</strong>: Optimization couples to unsafe patterns (buffer tricks, pointer arithmetic)</li>
+<li><strong>Simplicity vs.&nbsp;Coupling Discipline</strong>: The grammar is small enough to hold in one reading, and the discipline that keeps coupling apart is written by the programmer, not checked by the language</li>
 <li><strong>Portability vs.&nbsp;Platform Access</strong>: Platform-specific code couples to hardware/OS</li>
-<li><strong>Manual Memory Management</strong>: Must couple resource acquisition to every usage site</li>
-<li><strong>Undefined Behavior Everywhere</strong>: Memory errors couple entire program to runtime environment</li>
-<li><strong>Header Dependencies</strong>: Changes to one header couple to all files that include it (transitively)</li>
 </ul>
 </section>
 </section>
@@ -1580,7 +1575,7 @@ div.csl-indent {
 <ul>
 <li>✅ <strong>Maximum performance</strong>: No abstraction overhead</li>
 <li>✅ <strong>No GC</strong>: Deterministic, predictable</li>
-<li>✅ <strong>Full control</strong>: Manual everything</li>
+<li>⚠️ <strong>No runtime between the program and the machine</strong>: Nothing is interpreted, collected, or JIT-compiled; the control is total because nothing is enforced</li>
 <li>✅ <strong>Predictable</strong>: What you write is what runs</li>
 <li>✅ <strong>Minimal runtime</strong>: Runs anywhere</li>
 </ul>
@@ -1601,8 +1596,8 @@ div.csl-indent {
 <ul>
 <li>✅ <strong>Extremely stable</strong>: C89/C99/C11/C17/C23 all backward compatible</li>
 <li>✅ <strong>No breaking changes</strong>: Code from 1980s still compiles</li>
-<li>✅ <strong>Conservative</strong>: Changes are minimal</li>
-<li>⚠️ <strong>Slow evolution</strong>: New features take decades</li>
+<li>⚠️ <strong>Conservative, so changes arrive slowly</strong>: Stability is bought with a wait for the committee</li>
+<li>❌ <strong>Slow evolution</strong>: New features take decades (V4)</li>
 <li>❌ <strong>Build variants multiply</strong>: the C preprocessor’s #ifdef tree selects which statements exist, so the shipped binary is one selection from a space no suite covers, and every guard must agree with every combination that ships (V7)</li>
 </ul>
 </section>
@@ -1613,14 +1608,13 @@ div.csl-indent {
 <li>✅ <strong>Great for embedded</strong>: Minimal footprint</li>
 <li>✅ <strong>Strong for performance</strong>: No overhead</li>
 <li>✅ <strong>Good for portability</strong>: Runs everywhere</li>
-<li>⚠️ <strong>Not for application dev</strong>: Too low-level</li>
+<li>⚠️ <strong>The domain of the assessment is systems work</strong>: Application programming is possible in C; its conveniences are a library story, not a language story</li>
 </ul>
 </section>
 <section id="learning" class="level4" data-number="1.2.5">
 <h4 data-number="1.2.5" class="anchored" data-anchor-id="learning"><span class="header-section-number">1.2.5</span> Learning</h4>
 <ul>
 <li>✅ <strong>Simple language</strong>: Small, learnable</li>
-<li>❌ <strong>Hard to master</strong>: Undefined behavior, pointers</li>
 <li>✅ <strong>Lots of resources</strong>: K&amp;R, tutorials</li>
 <li>❌ <strong>Many footguns</strong>: Easy to shoot yourself</li>
 </ul>
@@ -1690,7 +1684,8 @@ div.csl-indent {
 <li>❌ Builds embed include paths, library state, and preprocessor definitions; no byte-reproducible default exists. (Y1)</li>
 <li>❌ Libraries resolve from the system and toolchain state at build time. (Y2)</li>
 <li>❌ The distribution records no compiler version per project. (Y14)</li>
-<li>✅ The makefile (or build description) is the contract the builder reads. (Y18)</li>
+<li>⚠️ <strong>A makefile states the build in a file</strong>: The build description is imperative, written for the builder to execute rather than for a tool to validate</li>
+<li>❌ <strong>The build has no contract the toolchain reads</strong>: A makefile is an imperative script, and no shipped artifact names the dependencies with version ranges or the toolchain the build expects (Y18)</li>
 </ul>
 </section>
 <section id="supply-chain" class="level4" data-number="1.3.2">
@@ -1782,8 +1777,8 @@ div.csl-indent {
 <td><code>T1</code></td>
 <td>dynamic no static check</td>
 <td>language</td>
-<td style="text-align: center;">✅</td>
-<td style="text-align: right;">−15</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: right;">0</td>
 </tr>
 <tr class="even">
 <td></td>
@@ -1903,7 +1898,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>−20.3 (−71)</strong></td>
+<td style="text-align: right;"><strong>−16.0 (−56)</strong></td>
 </tr>
 <tr class="odd">
 <td><strong>Construction</strong></td>
@@ -2195,7 +2190,7 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
-<p><strong>Core coupling score: 36.0/100</strong> — 224 of the 350 inventory points are present, so the axis cost is 100 × 224 ÷ 350 = 64.0 and the score is 100 − 64.0. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
+<p><strong>Core coupling score: 40.3/100</strong> — 209 of the 350 inventory points are present, so the axis cost is 100 × 209 ÷ 350 = 59.7 and the score is 100 − 59.7. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
 </section>
 <section id="ecosystem-coupling-dimensions" class="level4" data-number="1.5.2">
 <h4 data-number="1.5.2" class="anchored" data-anchor-id="ecosystem-coupling-dimensions"><span class="header-section-number">1.5.2</span> Ecosystem coupling Dimensions</h4>
@@ -2352,8 +2347,8 @@ div.csl-indent {
 <td><code>V4</code></td>
 <td>glacial standards</td>
 <td>context</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: right;">−4</td>
 </tr>
 <tr class="odd">
 <td></td>
@@ -2377,7 +2372,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>−3.1 (−8)</strong></td>
+<td style="text-align: right;"><strong>−4.7 (−12)</strong></td>
 </tr>
 <tr class="even">
 <td><strong>Domain</strong></td>
@@ -2549,7 +2544,7 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
-<p><strong>Ecosystem coupling score: 80.5/100</strong> — 50 of the 256 inventory points are present, so the axis cost is 100 × 50 ÷ 256 = 19.5 and the score is 100 − 19.5. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
+<p><strong>Ecosystem coupling score: 78.9/100</strong> — 54 of the 256 inventory points are present, so the axis cost is 100 × 54 ÷ 256 = 21.1 and the score is 100 − 21.1. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
 </section>
 <section id="engineering-readiness-dimensions" class="level4" data-number="1.5.3">
 <h4 data-number="1.5.3" class="anchored" data-anchor-id="engineering-readiness-dimensions"><span class="header-section-number">1.5.3</span> Engineering readiness Dimensions</h4>
@@ -2602,8 +2597,8 @@ div.csl-indent {
 <td><code>Y18</code></td>
 <td>no machine-read project contract</td>
 <td>context</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: right;">−8</td>
 </tr>
 <tr class="odd">
 <td><strong>Reproducibility cost</strong></td>
@@ -2611,7 +2606,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>−18.1 (−31)</strong></td>
+<td style="text-align: right;"><strong>−22.8 (−39)</strong></td>
 </tr>
 <tr class="even">
 <td><strong>Supply chain</strong></td>
@@ -2775,8 +2770,8 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
-<p><strong>Engineering readiness score: 52.0/100</strong> — 82 of the 171 inventory points are present, so the axis cost is 100 × 82 ÷ 171 = 48.0 and the score is 100 − 48.0. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
-<p><strong>Verdict:</strong> C provides no coupling prevention mechanisms but also imposes few forced coupling constructs — the language itself is neutral. With discipline, developers can separate concerns through function pointers, explicit error codes, and manual memory management. Without discipline, globals, macros, and undefined behavior couple everything. Main insight: coupling in C is entirely up to the programmer. The same language can produce extremely low or extremely high coupling depending on how it is used.</p>
+<p><strong>Engineering readiness score: 47.4/100</strong> — 90 of the 171 inventory points are present, so the axis cost is 100 × 90 ÷ 171 = 52.6 and the score is 100 − 52.6. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
+<p><strong>Verdict:</strong> C provides no coupling prevention mechanisms and imposes no framework or architecture of its own — the language enforces no discipline, and its defaults are the coupling-prone ones the score charges. With discipline, developers can separate concerns through function pointers, explicit error codes, and manual memory management. Without discipline, globals, macros, and undefined behavior couple everything. Main insight: coupling in C is entirely up to the programmer. The same language can produce extremely low or extremely high coupling depending on how it is used.</p>
 <!-- formal-development -->
 <hr>
 <p><strong>The formal development.</strong> The definitions, theorems, and proofs behind this page are published in:</p>

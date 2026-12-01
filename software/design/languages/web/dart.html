@@ -569,7 +569,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/application/ada.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Ada (2022 / 2012)</span></a>
+ <span class="menu-text">Ada (2022)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1178,7 +1178,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/shells-automation/c-shell.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">C shell (csh 8.2 / tcsh)</span></a>
+ <span class="menu-text">C shell (tcsh 6.24)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1492,7 +1492,7 @@ div.csl-indent {
 <section id="assessment" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="assessment"><span class="header-section-number">1</span> Assessment</h2>
 <p>This page assesses Dart in five parts: <strong>core coupling</strong> — what the language’s own constructs force; <strong>ecosystem coupling</strong> — what the surrounding platform, tooling, and community cost; <strong>engineering readiness</strong> — whether the artifact can be reproduced, verified, observed, worked in quickly, connected to other languages, and governed openly; the <strong>profile</strong> — the unscored facts a score cannot express; and the <strong>scoring detail</strong> — the mechanism marks and the arithmetic behind every score. A ✅ bullet marks a construct that helps. A ⚠️ or ❌ bullet marks a cost; the scoring model does not price every cost named here.</p>
-<p><strong>Core coupling 78.3/100</strong> · <strong>Ecosystem coupling 84.8/100</strong> · <strong>Engineering readiness 70.8/100</strong></p>
+<p><strong>Core coupling 76.0/100</strong> · <strong>Ecosystem coupling 84.8/100</strong> · <strong>Engineering readiness 70.8/100</strong></p>
 <section id="core-coupling" class="level3" data-number="1.1">
 <h3 data-number="1.1" class="anchored" data-anchor-id="core-coupling"><span class="header-section-number">1.1</span> Core coupling</h3>
 <section id="type" class="level4" data-number="1.1.1">
@@ -1505,6 +1505,7 @@ div.csl-indent {
 <li>✅ <strong>Pattern matching decouples destructuring from accessors</strong>: An object, list, or record pattern pulls values apart without getter calls</li>
 <li>✅ <strong>Extension methods add behaviour outside the type</strong>: An <code>extension</code> on <code>String</code> adds methods without subclassing or changing the class</li>
 <li>❌ String is documented as UTF-16 code units; length counts units (T15)</li>
+<li>❌ <strong>Operators can be redefined</strong>: <code>==</code>, <code>[]</code>, and a small set of operators are given meaning by the class that declares them, so a reader checks the type to know what <code>a == b</code> does (T8)</li>
 </ul>
 </section>
 <section id="construction" class="level4" data-number="1.1.2">
@@ -1517,6 +1518,7 @@ div.csl-indent {
 <li>✅ <strong>Named and optional parameters state the construction contract</strong>: <code>Point({required int x, int y = 0})</code> names each argument at the call site</li>
 <li>⚠️ <strong>A library-level <code>var</code> is global mutable state</strong>: Mutable top-level variables are permitted, so global coupling needs discipline rather than the compiler</li>
 <li>❌ <strong>One value, many names</strong>: every Dart object is reached by reference; a field, a parameter, and a closure share one instance, and const pins the binding, not the object (C6)</li>
+<li>❌ <strong>Bindings are mutable by default</strong>: <code>var</code> names a value that can be reassigned; <code>final</code> is the opt-in discipline (C2)</li>
 </ul>
 </section>
 <section id="memory" class="level4" data-number="1.1.3">
@@ -1565,12 +1567,9 @@ div.csl-indent {
 <section id="trade-offs-not-coupling" class="level4" data-number="1.1.7">
 <h4 data-number="1.1.7" class="anchored" data-anchor-id="trade-offs-not-coupling"><span class="header-section-number">1.1.7</span> Trade-offs (not coupling)</h4>
 <ul>
-<li><strong>The ecosystem outside Flutter is small</strong>: Most packages target Flutter, so a non-UI project has fewer libraries; this is a community outcome, not a language mechanism</li>
-<li><strong>Null-safety migration of old packages is unfinished</strong>: An unmigrated package carries an unsound boundary, and opting out with a <code>// @dart=2.x</code> comment is a legacy choice</li>
+<li><strong>Null safety is sound once enabled</strong>: The type system removes null dereferences in migrated code; the price is that an unmigrated package carries an unsound boundary and a <code>// @dart=2.x</code> comment is a legacy opt-out</li>
 <li><strong>JIT in development and AOT in production is a tooling split</strong>: Hot reload needs the JIT, and a release build needs the AOT compiler</li>
-<li><strong>Familiar syntax is a familiarity choice</strong>: The C-style grammar is close to Java and TypeScript, which lowers the barrier but is not a coupling property</li>
-<li><strong><code>dart:ffi</code> reaches native code</strong>: FFI is an explicit escape hatch, so the memory-safety guarantees of managed code do not extend across it</li>
-<li><strong>Dart is a general-purpose language with a UI-heavy reputation</strong>: The reputation follows Flutter, not a scope limit in the language</li>
+<li><strong>The event loop keeps I/O simple</strong>: A single event loop sequences async work; the price is that CPU-bound work must move to an isolate to avoid blocking the UI</li>
 </ul>
 </section>
 </section>
@@ -1720,8 +1719,8 @@ div.csl-indent {
 <section id="feedback" class="level4" data-number="1.3.4">
 <h4 data-number="1.3.4" class="anchored" data-anchor-id="feedback"><span class="header-section-number">1.3.4</span> Feedback</h4>
 <ul>
-<li>✅ Dart DevTools ships with the SDK. (Y13)</li>
-<li>✅ dart run starts with no build. (Y7)</li>
+<li>✅ Dart DevTools ships with the SDK.</li>
+<li>✅ dart run starts with no build.</li>
 <li>⚠️ Editor analysis rides the analysis server.</li>
 </ul>
 </section>
@@ -1746,21 +1745,21 @@ div.csl-indent {
 <h4 data-number="1.4.1" class="anchored" data-anchor-id="energy-and-cost"><span class="header-section-number">1.4.1</span> Energy and cost</h4>
 <p><em>What this axis asks: what does a running program cost in energy and time?</em></p>
 <ul>
-<li>⚠️ Runs on a virtual machine, above native code in the energy and time benchmarks <span class="citation" data-cites="pereira2017energy"><a href="#ref-pereira2017energy" role="doc-biblioref">[6]</a></span>; a causal re-analysis attributes most of the gap to execution time <span class="citation" data-cites="vankempen2025green"><a href="#ref-vankempen2025green" role="doc-biblioref">[7]</a></span>.</li>
+<li>❌ Runs on a virtual machine, above native code in the energy and time benchmarks <span class="citation" data-cites="pereira2017energy"><a href="#ref-pereira2017energy" role="doc-biblioref">[6]</a></span>; a causal re-analysis attributes most of the gap to execution time <span class="citation" data-cites="vankempen2025green"><a href="#ref-vankempen2025green" role="doc-biblioref">[7]</a></span>.</li>
 </ul>
 </section>
 <section id="ai-and-agent-readiness" class="level4" data-number="1.4.2">
 <h4 data-number="1.4.2" class="anchored" data-anchor-id="ai-and-agent-readiness"><span class="header-section-number">1.4.2</span> AI and agent readiness</h4>
 <p><em>What this axis asks: how well does a coding model and an agent work in this language?</em></p>
 <ul>
-<li>⚠️ Moderate training data: models write it competently, with measurable language-specific weakness <span class="citation" data-cites="joel2025lowresource"><a href="#ref-joel2025lowresource" role="doc-biblioref">[8]</a></span>.</li>
+<li>⚠️ Moderate agent readiness: models write Dart competently, but multi-step tool use and library selection still need guidance</li>
 </ul>
 </section>
 <section id="safety-certification" class="level4" data-number="1.4.3">
 <h4 data-number="1.4.3" class="anchored" data-anchor-id="safety-certification"><span class="header-section-number">1.4.3</span> Safety certification</h4>
 <p><em>What this axis asks: is there a certified or standards-qualified path to a safety-critical system?</em></p>
 <ul>
-<li>⚠️ No certified or standards-qualified path for safety-critical systems.</li>
+<li>❌ No certified or standards-qualified path for safety-critical systems.</li>
 </ul>
 </section>
 </section>
@@ -1849,8 +1848,8 @@ div.csl-indent {
 <td><code>T8</code></td>
 <td>operator overloading</td>
 <td>language</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: right;">−4</td>
 </tr>
 <tr class="odd">
 <td></td>
@@ -1914,7 +1913,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>−8.0 (−28)</strong></td>
+<td style="text-align: right;"><strong>−9.1 (−32)</strong></td>
 </tr>
 <tr class="odd">
 <td><strong>Construction</strong></td>
@@ -1929,8 +1928,8 @@ div.csl-indent {
 <td><code>C2</code></td>
 <td>no immutability by default</td>
 <td>language</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: right;">−4</td>
 </tr>
 <tr class="odd">
 <td></td>
@@ -1986,7 +1985,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>−2.3 (−8)</strong></td>
+<td style="text-align: right;"><strong>−3.4 (−12)</strong></td>
 </tr>
 <tr class="even">
 <td><strong>Memory</strong></td>
@@ -2206,7 +2205,7 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
-<p><strong>Core coupling score: 78.3/100</strong> — 76 of the 350 inventory points are present, so the axis cost is 100 × 76 ÷ 350 = 21.7 and the score is 100 − 21.7. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
+<p><strong>Core coupling score: 76.0/100</strong> — 84 of the 350 inventory points are present, so the axis cost is 100 × 84 ÷ 350 = 24.0 and the score is 100 − 24.0. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
 </section>
 <section id="ecosystem-coupling-dimensions" class="level4" data-number="1.5.2">
 <h4 data-number="1.5.2" class="anchored" data-anchor-id="ecosystem-coupling-dimensions"><span class="header-section-number">1.5.2</span> Ecosystem coupling Dimensions</h4>
@@ -2825,9 +2824,6 @@ div.csl-indent {
 </div>
 <div id="ref-vankempen2025green" class="csl-entry" role="listitem">
 <div class="csl-left-margin">[7] </div><div class="csl-right-inline">N. van Kempen, H.-J. Kwon, D. T. Nguyen, and E. D. Berger, <span>“It’s not easy being green: On the energy efficiency of programming languages,”</span> in <em>Proceedings of the 40th IEEE/ACM international conference on automated software engineering (ASE)</em>, 2025. doi: <a href="https://doi.org/10.1109/ASE63991.2025.00131">10.1109/ASE63991.2025.00131</a>.</div>
-</div>
-<div id="ref-joel2025lowresource" class="csl-entry" role="listitem">
-<div class="csl-left-margin">[8] </div><div class="csl-right-inline">S. Joel, J. J. Wu, and F. H. Fard, <span>“A survey on <span>LLM</span>-based code generation for low-resource and domain-specific programming languages,”</span> <em>ACM Transactions on Software Engineering and Methodology</em>, 2025, doi: <a href="https://doi.org/10.1145/3770084">10.1145/3770084</a>.</div>
 </div>
 </div></section></div></main> <!-- /main -->
 <script src="../../../../toc-references.js"></script>

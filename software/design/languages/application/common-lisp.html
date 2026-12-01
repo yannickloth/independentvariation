@@ -569,7 +569,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/application/ada.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Ada (2022 / 2012)</span></a>
+ <span class="menu-text">Ada (2022)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1178,7 +1178,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/shells-automation/c-shell.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">C shell (csh 8.2 / tcsh)</span></a>
+ <span class="menu-text">C shell (tcsh 6.24)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1487,7 +1487,7 @@ div.csl-indent {
 <section id="assessment" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="assessment"><span class="header-section-number">1</span> Assessment</h2>
 <p>This page assesses Common Lisp in five parts: <strong>core coupling</strong> — what the language’s own constructs force; <strong>ecosystem coupling</strong> — what the surrounding platform, tooling, and community cost; <strong>engineering readiness</strong> — whether the artifact can be reproduced, verified, observed, worked in quickly, connected to other languages, and governed openly; the <strong>profile</strong> — the unscored facts a score cannot express; and the <strong>scoring detail</strong> — the mechanism marks and the arithmetic behind every score. A ✅ bullet marks a construct that helps. A ⚠️ or ❌ bullet marks a cost; the scoring model does not price every cost named here.</p>
-<p><strong>Core coupling 66.3/100</strong> · <strong>Ecosystem coupling 85.9/100</strong> · <strong>Engineering readiness 56.7/100</strong></p>
+<p><strong>Core coupling 66.3/100</strong> · <strong>Ecosystem coupling 82.8/100</strong> · <strong>Engineering readiness 56.7/100</strong></p>
 <section id="core-coupling" class="level3" data-number="1.1">
 <h3 data-number="1.1" class="anchored" data-anchor-id="core-coupling"><span class="header-section-number">1.1</span> Core coupling</h3>
 <section id="type" class="level4" data-number="1.1.1">
@@ -1497,16 +1497,18 @@ div.csl-indent {
 <li>❌ <strong>Generic dispatch resolves at run time</strong>: <code>defmethod</code> chooses a method from the run-time types of its arguments (T3)</li>
 <li>❌ <strong>No sum types</strong>: Alternatives are tagged lists or structures by convention, so the set of cases is neither declared nor checked (T4)</li>
 <li>❌ <strong>No generics</strong>: A function accepts any object, so no compile-time check constrains its arguments or its result (T5)</li>
-<li>⚠️ <strong>Operators are ordinary functions</strong>: <code>+</code> and <code>slot-value</code> can be redefined or shadowed, so a reader must resolve a symbol from the current package (T8)</li>
+<li>❌ <strong>Operators are ordinary functions</strong>: <code>+</code> and <code>slot-value</code> can be redefined or shadowed, so a reader must resolve a symbol from the current package (T8)</li>
 <li>✅ <strong>CLOS decouples polymorphism from a class hierarchy</strong>: A <code>defgeneric</code> method specialises on any number of argument types, so behaviour is not owned by one class</li>
+<li>❌ <strong>A function’s side effects are not in its type</strong>: The argument and return types say nothing about files, streams, or mutable globals it touches (T12)</li>
+<li>❌ <strong>The foreign boundary is an unchecked declaration</strong>: <code>defcfun</code> states argument order, layout, and ownership by hand, and neither compiler validates the C side’s agreement (T14)</li>
 </ul>
 </section>
 <section id="construction" class="level4" data-number="1.1.2">
 <h4 data-number="1.1.2" class="anchored" data-anchor-id="construction"><span class="header-section-number">1.1.2</span> Construction</h4>
 <ul>
-<li>❌ <strong>Global functions are the default</strong>: <code>defun</code> interns a function in the current package, so two modules that define the same name collide unless they use separate packages</li>
+<li>⚠️ <strong>Global functions are the default</strong>: <code>defun</code> interns a function in the current package, so two modules that define the same name collide unless they use separate packages</li>
 <li>❌ <strong>No immutability by default</strong>: Lists, vectors, and structures are mutable, and <code>setf</code> changes them in place (C2)</li>
-<li>❌ <strong>Special variables create implicit dependencies (C1)</strong>: A <code>defvar</code> or <code>defparameter</code> marked special is dynamically scoped, so a binding is visible to every function in the dynamic extent, not only the lexical one</li>
+<li>❌ <strong>Special variables create implicit dependencies</strong>: A <code>defvar</code> or <code>defparameter</code> marked special is dynamically scoped, so a caller far from the binding can change the value a function sees (C1)</li>
 <li>✅ <strong>Packages give a namespace boundary</strong>: <code>defpackage</code> with <code>:use</code> and <code>:export</code> controls which symbols a module exposes and which it imports</li>
 <li>✅ <strong>Macros decouple surface syntax from evaluation</strong>: <code>defmacro</code> expands a form before evaluation, so the core evaluator stays small while the notation is extensible</li>
 <li>✅ <strong>Structure and class accessors decouple callers from layout</strong>: <code>defstruct</code> and <code>defclass</code> generate constructors and accessors, so a caller names a field rather than a position</li>
@@ -1545,8 +1547,8 @@ div.csl-indent {
 <li>✅ <strong><code>bordeaux-threads</code> is a portable wrapper</strong>: One API maps to SBCL, CCL, ECL, and other implementations</li>
 <li>✅ <strong><code>lparallel</code> gives data-parallel abstractions</strong>: A task and channel library builds on the implementation’s threads</li>
 <li>⚠️ <strong>Thread support is not standardised</strong>: Code that spawns a thread couples to one implementation or to a compatibility library</li>
-<li>⚠️ <strong>Shared mutable state needs an explicit lock discipline</strong>: With no ownership model, correct synchronisation is the programmer’s responsibility</li>
 <li>❌ <strong>A thread is an operating-system thread</strong>: SBCL’s <code>sb-thread</code> reserves one per task (K6)</li>
+<li>❌ <strong>Spawned work has no lifetime scope</strong>: <code>sb-thread:make-thread</code> returns a thread with no block that joins it, so work can outlive the scope that started it (K4)</li>
 </ul>
 </section>
 <section id="platform" class="level4" data-number="1.1.6">
@@ -1563,12 +1565,9 @@ div.csl-indent {
 <section id="trade-offs-not-coupling" class="level4" data-number="1.1.7">
 <h4 data-number="1.1.7" class="anchored" data-anchor-id="trade-offs-not-coupling"><span class="header-section-number">1.1.7</span> Trade-offs (not coupling)</h4>
 <ul>
-<li><strong>Parentheses are the price of homoiconicity</strong>: The uniform S-expression is what makes macros possible, and the readability trade is deliberate</li>
-<li><strong>Dynamic typing is a scope decision</strong>: No declarations suit interactive development in a running image, and the run-time checks follow from that choice</li>
-<li><strong>The large standard library is a design value</strong>: ANSI CL defines <code>format</code>, <code>loop</code>, CLOS, and a condition system in the standard itself</li>
-<li><strong>Implementation extensions are a portability trade</strong>: <code>sb-ext</code>, <code>ext</code>, and <code>mp</code> packages buy capability at the cost of portability, by choice</li>
-<li><strong>The frozen standard is a stability trade</strong>: ANSI X3.226-1994 has never been revised, which keeps existing code stable and freezes the language</li>
-<li><strong>Lisp is not a systems language</strong>: The image-based, collector-reliant model assumes a runtime host, which is a scope boundary rather than a defect</li>
+<li><strong>Implementation extensions are a portability trade</strong>: <code>sb-ext</code>, <code>ext</code>, and <code>mp</code> packages buy capability at the cost of portability, by choice rather than by the standard</li>
+<li><strong>The condition system is the error model</strong>: Non-local restarts are powerful; the price is that a caller must learn the restart protocol to use them</li>
+<li><strong>The image is both REPL and artifact</strong>: Interactive development keeps state in a running image; the price is that deployment must reproduce or detach from that state</li>
 </ul>
 </section>
 </section>
@@ -1650,7 +1649,7 @@ div.csl-indent {
 <ul>
 <li>✅ <strong>Typed objects and a collector give memory safety</strong>: References are checked, and unreachable memory is reclaimed</li>
 <li>✅ <strong>No raw pointers in the standard</strong>: A program cannot forge an address without implementation-specific foreign interfaces</li>
-<li>❌ <strong>Dynamic typing permits type-confusion bugs</strong>: A value of the wrong type is a run-time error, and an unchecked path can act on the wrong shape</li>
+<li>❌ <strong>Dynamic typing permits type-confusion bugs</strong>: A value of the wrong type is a run-time error, and an unchecked path can act on the wrong shape (Q2)</li>
 <li>⚠️ <strong><code>read</code> and <code>eval</code> execute data</strong>: <code>(eval (read ...))</code> on untrusted input is code execution, and the reader’s <code>#.</code> form evaluates at read time</li>
 <li>⚠️ <strong>CFFI bypasses the safety model</strong>: A foreign call can reach arbitrary native code, so safety at that boundary is the programmer’s concern</li>
 </ul>
@@ -1752,7 +1751,7 @@ div.csl-indent {
 <h4 data-number="1.4.3" class="anchored" data-anchor-id="safety-certification"><span class="header-section-number">1.4.3</span> Safety certification</h4>
 <p><em>What this axis asks: is there a certified or standards-qualified path to a safety-critical system?</em></p>
 <ul>
-<li>⚠️ No certified or standards-qualified path for safety-critical systems.</li>
+<li>❌ No certified or standards-qualified path for safety-critical systems.</li>
 </ul>
 </section>
 </section>
@@ -2523,8 +2522,8 @@ div.csl-indent {
 <td><code>Q2</code></td>
 <td>dynamic/weak typing risk</td>
 <td>language</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: right;">−8</td>
 </tr>
 <tr class="even">
 <td></td>
@@ -2548,11 +2547,11 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>0</strong></td>
+<td style="text-align: right;"><strong>−3.1 (−8)</strong></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Ecosystem coupling score: 85.9/100</strong> — 36 of the 256 inventory points are present, so the axis cost is 100 × 36 ÷ 256 = 14.1 and the score is 100 − 14.1. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
+<p><strong>Ecosystem coupling score: 82.8/100</strong> — 44 of the 256 inventory points are present, so the axis cost is 100 × 44 ÷ 256 = 17.2 and the score is 100 − 17.2. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
 </section>
 <section id="engineering-readiness-dimensions" class="level4" data-number="1.5.3">
 <h4 data-number="1.5.3" class="anchored" data-anchor-id="engineering-readiness-dimensions"><span class="header-section-number">1.5.3</span> Engineering readiness Dimensions</h4>
@@ -2779,7 +2778,7 @@ div.csl-indent {
 </tbody>
 </table>
 <p><strong>Engineering readiness score: 56.7/100</strong> — 74 of the 171 inventory points are present, so the axis cost is 100 × 74 ÷ 171 = 43.3 and the score is 100 − 43.3. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
-<p><strong>Verdict:</strong> Common Lisp decouples syntax, dispatch, and error handling well: S-expressions make code and data one representation, macros expand notation without changing the evaluator, CLOS methods dispatch on any number of argument types, and the condition system separates signalling, handling, and restarting. Core coupling stays high because typing is dynamic, global functions and special variables tie modules together implicitly, and every value lives on a collected heap. The platform dimension is middling: several mature native compilers plus Quicklisp and ASDF for distribution, but a small ecosystem fragmented across implementations, a standard frozen since 1994, and a steep learning curve built on parentheses and macros.</p>
+<p><strong>Verdict:</strong> Common Lisp decouples syntax, dispatch, and error handling well: S-expressions make code and data one representation, macros expand notation without changing the evaluator, CLOS methods dispatch on any number of argument types, and the condition system separates signalling, handling, and restarting. Core coupling stays high because typing is dynamic, global functions and special variables are visible everywhere; packages are the opt-in boundary, and every value lives on a collected heap. The platform dimension is middling: several mature native compilers plus Quicklisp and ASDF for distribution, but a small ecosystem fragmented across implementations, a standard frozen since 1994, and a steep learning curve built on parentheses and macros.</p>
 <!-- formal-development -->
 <hr>
 <p><strong>The formal development.</strong> The definitions, theorems, and proofs behind this page are published in:</p>

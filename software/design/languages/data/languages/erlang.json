@@ -656,19 +656,19 @@
     ]
   },
   "tradeoffs": [
-    "**The syntax is Prolog-derived**: The form is unfamiliar to most developers; this is a learning property, not a coupling",
+    "**The BEAM is optimised for telecom-style workloads**: Millions of lightweight connections are the sweet spot; the price is that workloads outside that pattern need a different runtime or native extensions",
     "**Distribution is a design task**: The language supplies the transport, and the application decides the failure semantics",
-    "**Weak CPU-bound performance is a domain fit note**: The VM is built for I/O concurrency, not for numeric loops",
+    "**The preemptive scheduler isolates processes**: A misbehaving process cannot starve others; the price is that the scheduler's granularity adds overhead for very fine-grained work",
     "**Hot upgrade constrains state handling**: The running system can change module code, so the application must supply a `code_change/3` callback to migrate state",
-    "**Atoms are named constants in place of null**: Absence is carried by an atom convention such as `undefined`",
-    "**Records are tuples by design**: The representation is a deliberate choice made for compactness and speed"
+    "**Atoms are a lightweight naming facility**: They make messages and states readable; the price is that atom creation at runtime requires a table lookup, and the VM cannot grow the table beyond its fixed ceiling",
+    "**Records are tuples by design**: The representation is a deliberate choice made for compactness and speed; the price is that field access is positional and the record declaration must be included in every module that uses it"
   ],
   "verdict": "Erlang's design yields moderate language-imposed coupling in the domain it was built for. The actor model removes shared memory from concurrency, immutability removes in-place mutation, and \"let it crash\" with OTP supervision moves recovery out of the business logic. Main strengths: processes are cheap and isolated, the BEAM schedules preemptively, per-process collection avoids a global pause, and hot code loading decouples deployment from runtime. Main weaknesses: the language is dynamically typed, so a type fault surfaces at run time; exceptions are unchecked; the syntax is unfamiliar; and distribution across nodes must be designed rather than assumed.",
   "verdictExtra": [],
   "presenceListAuthored": true,
   "profile": {
     "energy": {
-      "kind": "caution",
+      "kind": "cost",
       "text": "Runs on a virtual machine, above native code in the energy and time benchmarks [@pereira2017energy]; a causal re-analysis attributes most of the gap to execution time [@vankempen2025green]."
     },
     "ai-readiness": {
@@ -676,7 +676,7 @@
       "text": "Sparse training data: models write it unreliably [@joel2025lowresource]."
     },
     "safety": {
-      "kind": "caution",
+      "kind": "cost",
       "text": "No certified or standards-qualified path for safety-critical systems."
     }
   },

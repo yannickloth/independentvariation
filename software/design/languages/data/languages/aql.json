@@ -14,9 +14,9 @@
   "displayOrder": 105,
   "presenceOrder": 105,
   "presenceList": {
-    "core": "T10, T12, T14, P1, P4",
+    "core": "T1, T10, T12, T14, P1, P4",
     "meta": "Ec2, Ec3, D1, G1, G3, G4, Q2, Q3",
-    "readiness": "Y3, Y5, Y6, Y8, Y10, Y11, Y13, Y16, Y17"
+    "readiness": "Y3, Y4, Y5, Y6, Y8, Y10, Y11, Y13, Y16, Y17"
   },
   "matrixOrder": 105,
   "tagline": "Multi-Model Query",
@@ -32,7 +32,7 @@
   ],
   "resources": [],
   "verdicts": {
-    "T1": false,
+    "T1": true,
     "T2": false,
     "T3": false,
     "T4": false,
@@ -111,7 +111,7 @@
     "Y1": false,
     "Y2": false,
     "Y3": true,
-    "Y4": false,
+    "Y4": true,
     "Y5": true,
     "Y6": true,
     "Y7": false,
@@ -134,6 +134,11 @@
   },
   "observations": {
     "type": [
+      {
+        "kind": "cost",
+        "text": "**A document's fields are dynamically typed**: A field's value carries whatever type the document holds, so no check ties an operation to a document field's type before the query runs it",
+        "mechanism": "T1"
+      },
       {
         "kind": "cost",
         "text": "**NULL and absent values are not type-safe**: A missing document, an absent edge, and a `NULL` property all reach an expression, and comparisons over them form a three-valued logic",
@@ -303,7 +308,7 @@
       },
       {
         "kind": "caution",
-        "text": "**Collection and field access lean on punctuation**: Backtick-quoted collections, `doc.field` paths, and arrow traversal operators carry the structure",
+        "text": "**The notation names its parts**: Collection names sit in backticks, paths use dot and arrow, and keywords carry the structure — the reader matches names more than delimiters",
         "mechanism": null
       },
       {
@@ -359,7 +364,7 @@
       },
       {
         "kind": "caution",
-        "text": "**Queries live beside the application that submits them**: A deployment stores no manifest naming the server version the query was written against",
+        "text": "**Queries live beside the application that submits them**: A deployment stores no manifest naming the server version the query was written against, so the version a query assumes lives in deployment practice",
         "mechanism": null
       }
     ],
@@ -370,8 +375,8 @@
         "mechanism": "Y3"
       },
       {
-        "kind": "enabling",
-        "text": "**Drivers publish in registries with an ownership model**: The `arangojs` npm package names its publisher, so there is no flat namespace to hijack",
+        "kind": "cost",
+        "text": "**The driver registries are flat name spaces**: `arangojs` publishes on npm under an unscoped name, and the registry reserves names first-come, so a name can be confused or typosquatted",
         "mechanism": "Y4"
       },
       {
@@ -450,9 +455,8 @@
     ]
   },
   "tradeoffs": [
-    "**One language over three models**: Documents, graphs, and key-value reads share AQL; the breadth is real, and each model's idioms coexist in one syntax",
-    "**NULL and missing keep optional data natural**: The document model needs no placeholder, and three-valued comparisons become a cost every reader pays",
-    "**User-defined functions extend the query**: JavaScript functions buy expressiveness at the cost of an unchecked foreign boundary",
+    "**One language over three models**: Documents, graphs, and key-value reads share AQL, and the breadth is real; the price is that no model gets the whole grammar — each idiom is a guest of a shared syntax",
+    "**User-defined functions extend the query**: JavaScript functions buy expressiveness; the price is that the query and its extensions are written in two languages with two toolchains",
     "**Community edition versus Enterprise**: The language's core is open, and the features an enterprise query needs sit in the licensed edition"
   ],
   "verdict": "AQL's coupling is set by its host. The SQL-shaped surface transfers to anyone with SQL experience, query analysis catches malformed expressions before execution, and bound parameters close the injection surface a string-built query opens. What the language charges: NULL and absent values are not type-safe, user-defined JavaScript functions cross an unchecked boundary whose effects no signature states, the language runs only inside ArangoDB, and the ecosystem is niche. Main strengths: graph traversal as a first-class clause, one language across documents and graphs, and public plans through `explain()`. Main weaknesses: single-vendor governance with no conformance suite, thin test tooling around a language that needs a running server, and schemaless collections that move type faults to execution.",
@@ -468,7 +472,7 @@
       "text": "The manual and tutorial are public with many examples: current models write common AQL queries reliably, though traversal semantics need review."
     },
     "safety": {
-      "kind": "caution",
+      "kind": "cost",
       "text": "No certified or standards-qualified path for safety-critical systems."
     }
   },
@@ -478,7 +482,7 @@
     "paradigm:declarative",
     "lifecycle:current",
     "memory:automatic",
-    "typing:static-strong"
+    "typing:dynamic"
   ],
   "tagEvidence": {
     "use:data": {

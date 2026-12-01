@@ -569,7 +569,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/application/ada.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Ada (2022 / 2012)</span></a>
+ <span class="menu-text">Ada (2022)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1178,7 +1178,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/shells-automation/c-shell.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">C shell (csh 8.2 / tcsh)</span></a>
+ <span class="menu-text">C shell (tcsh 6.24)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1482,7 +1482,7 @@ div.csl-indent {
 <section id="assessment" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="assessment"><span class="header-section-number">1</span> Assessment</h2>
 <p>This page assesses ABAP in five parts: <strong>core coupling</strong> — what the language’s own constructs force; <strong>ecosystem coupling</strong> — what the surrounding platform, tooling, and community cost; <strong>engineering readiness</strong> — whether the artifact can be reproduced, verified, observed, worked in quickly, connected to other languages, and governed openly; the <strong>profile</strong> — the unscored facts a score cannot express; and the <strong>scoring detail</strong> — the mechanism marks and the arithmetic behind every score. A ✅ bullet marks a construct that helps. A ⚠️ or ❌ bullet marks a cost; the scoring model does not price every cost named here.</p>
-<p><strong>Core coupling 72.9/100</strong> · <strong>Ecosystem coupling 64.5/100</strong> · <strong>Engineering readiness 36.8/100</strong></p>
+<p><strong>Core coupling 69.4/100</strong> · <strong>Ecosystem coupling 64.5/100</strong> · <strong>Engineering readiness 36.8/100</strong></p>
 <section id="core-coupling" class="level3" data-number="1.1">
 <h3 data-number="1.1" class="anchored" data-anchor-id="core-coupling"><span class="header-section-number">1.1</span> Core coupling</h3>
 <section id="type" class="level4" data-number="1.1.1">
@@ -1514,7 +1514,7 @@ div.csl-indent {
 <ul>
 <li>✅ <strong>The runtime manages memory</strong>: Objects and internal tables are released by the ABAP runtime, and a program never frees storage by hand</li>
 <li>✅ <strong>An internal table is the collection type</strong>: A table is a typed container the runtime manages, and an index read is bounds-checked</li>
-<li>⚠️ <strong>No destructor runs at scope exit</strong>: A lock, a file, or a cursor is released by the logical unit of work or by an explicit close</li>
+<li>❌ <strong>No destructor runs at scope exit</strong>: A lock, a file, or a cursor is released by the logical unit of work or by an explicit close (M3)</li>
 <li>⚠️ <strong>A large internal table lives in the session’s memory</strong>: The runtime’s memory is bounded per work process, and a big table is a sizing decision</li>
 <li>❌ <strong>The undeclared class has no catch</strong>: a runtime error dumps the internal session (documented), below the CATCH cx_ surface (Er6)</li>
 </ul>
@@ -1533,6 +1533,7 @@ div.csl-indent {
 <ul>
 <li>✅ <strong>A function module can start a new task</strong>: <code>CALL FUNCTION ... STARTING NEW TASK</code> runs a unit in parallel, and <code>RECEIVE RESULTS</code> collects it</li>
 <li>❌ <strong>Shared state is the default across sessions</strong>: A database row, a shared memory area, or a lock object is reachable from every session, and nothing in the type marks it (K2)</li>
+<li>❌ <strong>The locking discipline is neither proved nor detected</strong>: An <code>ENQUEUE</code>/<code>DEQUEUE</code> pair names its object, and nothing checks that a session took the lock before it touched the state the lock protects (K3)</li>
 <li>✅ <strong>A lock object states the protocol</strong>: An <code>ENQUEUE</code>/<code>DEQUEUE</code> pair names the object it protects, so the lock is a repository object</li>
 <li>⚠️ <strong>The unit of work is the transaction</strong>: A logical unit of work commits or rolls back as a whole, and a long dialog step holds it open</li>
 </ul>
@@ -1550,11 +1551,8 @@ div.csl-indent {
 <section id="trade-offs-not-coupling" class="level4" data-number="1.1.7">
 <h4 data-number="1.1.7" class="anchored" data-anchor-id="trade-offs-not-coupling"><span class="header-section-number">1.1.7</span> Trade-offs (not coupling)</h4>
 <ul>
-<li><strong>Vendor lock-in is the price of the platform</strong>: The Dictionary, the transport system, and the runtime are one product</li>
-<li><strong>Compatibility is kept at the cost of consistency</strong>: Every generation of syntax remains valid, so two idioms coexist indefinitely</li>
-<li><strong>The deployment unit is a transport, not a build</strong>: A program is activated in a system, so the artifact cannot be rebuilt from source alone</li>
-<li><strong>The business model is the language’s domain</strong>: A data model is expressed in the Dictionary, and a task outside it needs the runtime’s interfaces</li>
-<li><strong>The tooling is integrated and closed</strong>: ADT and the transport system are strong inside SAP and unavailable outside it</li>
+<li><strong>Where-used lists make the Dictionary navigable</strong>: Every object knows its consumers, so impact is answerable by a tool; the price is that the answer names every consumer in the system, because the Dictionary hides none</li>
+<li><strong>The LUW commits as one unit</strong>: A business transaction’s changes become visible together or not at all; the price is that the unit’s locks are held until its end, so a long unit blocks the rows it touched</li>
 </ul>
 </section>
 </section>
@@ -1724,7 +1722,7 @@ div.csl-indent {
 <h4 data-number="1.4.3" class="anchored" data-anchor-id="safety-certification"><span class="header-section-number">1.4.3</span> Safety certification</h4>
 <p><em>What this axis asks: is there a certified or standards-qualified path to a safety-critical system?</em></p>
 <ul>
-<li>⚠️ No certified or standards-qualified path for safety-critical systems.</li>
+<li>❌ No certified or standards-qualified path for safety-critical systems.</li>
 </ul>
 </section>
 </section>
@@ -1973,8 +1971,8 @@ div.csl-indent {
 <td><code>M3</code></td>
 <td>no RAII</td>
 <td>language</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: right;">−4</td>
 </tr>
 <tr class="odd">
 <td></td>
@@ -2022,7 +2020,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>−2.3 (−8)</strong></td>
+<td style="text-align: right;"><strong>−3.4 (−12)</strong></td>
 </tr>
 <tr class="odd">
 <td><strong>Error</strong></td>
@@ -2093,8 +2091,8 @@ div.csl-indent {
 <td><code>K3</code></td>
 <td>manual sync no race detection</td>
 <td>runtime</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: right;">−8</td>
 </tr>
 <tr class="even">
 <td></td>
@@ -2126,7 +2124,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>−2.3 (−8)</strong></td>
+<td style="text-align: right;"><strong>−4.6 (−16)</strong></td>
 </tr>
 <tr class="even">
 <td><strong>Platform</strong></td>
@@ -2170,7 +2168,7 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
-<p><strong>Core coupling score: 72.9/100</strong> — 95 of the 350 inventory points are present, so the axis cost is 100 × 95 ÷ 350 = 27.1 and the score is 100 − 27.1. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
+<p><strong>Core coupling score: 69.4/100</strong> — 107 of the 350 inventory points are present, so the axis cost is 100 × 107 ÷ 350 = 30.6 and the score is 100 − 30.6. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
 </section>
 <section id="ecosystem-coupling-dimensions" class="level4" data-number="1.5.2">
 <h4 data-number="1.5.2" class="anchored" data-anchor-id="ecosystem-coupling-dimensions"><span class="header-section-number">1.5.2</span> Ecosystem coupling Dimensions</h4>

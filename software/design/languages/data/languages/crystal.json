@@ -17,7 +17,7 @@
   "presenceList": {
     "core": "T8, T12, T14, C2, C6, M2, M3, M4, M6, Er6, Er2, Er5, K3, K4",
     "meta": "Ec3, V7, Q4",
-    "readiness": "Y1, Y3, Y4, Y5, Y10, Y13, Y14, Y16"
+    "readiness": "Y1, Y3, Y4, Y5, Y10, Y13, Y14, Y16, Y7"
   },
   "matrixOrder": 10,
   "tagline": "Ruby Syntax, Static Types",
@@ -121,7 +121,7 @@
     "Y4": true,
     "Y5": true,
     "Y6": false,
-    "Y7": false,
+    "Y7": true,
     "Y8": false,
     "Y9": false,
     "Y10": true,
@@ -372,11 +372,6 @@
         "kind": "enabling",
         "text": "**Concrete types dispatch directly**: When the type is known, a method call is a direct call, and a union type dispatches on a type identifier",
         "mechanism": null
-      },
-      {
-        "kind": "caution",
-        "text": "**Compile time is long**: Whole-program type inference and LLVM optimisation make a build heavy, which slows the edit-build-run loop",
-        "mechanism": null
       }
     ],
     "ecosystem": [
@@ -505,11 +500,6 @@
         "kind": "caution",
         "text": "**The macro system is a second language**: Compile-time macros use their own `{% %}` and `{{ }}` syntax",
         "mechanism": null
-      },
-      {
-        "kind": "caution",
-        "text": "**The build loop is slow**: A long compile makes each experiment expensive",
-        "mechanism": null
       }
     ],
     "syntax": [
@@ -568,11 +558,6 @@
       {
         "kind": "caution",
         "text": "**The standard library has no mocking layer**: A double, a stub, or a property test comes from a third-party shard",
-        "mechanism": null
-      },
-      {
-        "kind": "caution",
-        "text": "**The compile time is paid again for the spec target**: A slow build slows the test loop as well",
         "mechanism": null
       }
     ],
@@ -654,6 +639,21 @@
         "kind": "cost",
         "text": "No debugger ships with the compiler.",
         "mechanism": "Y13"
+      },
+      {
+        "kind": "cost",
+        "mechanism": "Y7",
+        "text": "**The build is slow**: Whole-program type inference and LLVM optimisation make a build heavy, which slows the edit-build-run loop"
+      },
+      {
+        "kind": "cost",
+        "mechanism": "Y7",
+        "text": "**The compile time is paid again for the spec target**: A slow build slows the test loop as well"
+      },
+      {
+        "kind": "cost",
+        "mechanism": "Y7",
+        "text": "**The build loop is slow**: A long compile makes each experiment expensive"
       }
     ],
     "interop": [
@@ -682,12 +682,10 @@
     ]
   },
   "tradeoffs": [
-    "**Ruby-like syntax with compile-time typing is the design bet**: Readability with safety, and the price is a long compile",
+    "**Ruby-like syntax with compile-time typing is the design bet**: Readability with safety; the price is that the compiler rejects programs a more permissive type system would accept",
     "**A single-threaded runtime by default is a deliberate choice**: Simplicity and predictable behaviour before parallel throughput",
     "**Compile-time macros instead of runtime monkey-patching**: The flexibility is available at the build, not after it",
-    "**The conservative collector is a pragmatic pick**: There is no borrow checker to satisfy, and the cost is a collector that can pause",
-    "**The small ecosystem is an adoption fact**: A market outcome, not a construction of the language",
-    "**Limited IDE support is a tooling fact**: An editor plugin cannot infer the whole program as the compiler does"
+    "**Type inference vs. explicit declarations**: The compiler fills in types; the price is that a reader may need tooling to learn the inferred type of a name"
   ],
   "verdict": "Crystal's design separates what the language itself controls, and the score is held back mainly by the runtime it inherits. The Memory dimension carries the largest cost, because the collector schedules its own pauses, no destructor is tied to a scope, and no ownership or borrow check exists; manual synchronisation and unchecked exceptions are the other significant marks. Inference gives static types with a light syntax, `Nil` and union types make absence and alternatives explicit, and compile-time macros keep metaprogramming out of the runtime. Main strengths: a high platform and ecosystem score, native binaries from the LLVM backend, and a C library reachable through a `lib` declaration. Main weaknesses: the package ecosystem is niche, Windows support lags, the compile is slow, and the default runtime runs one fiber at a time.",
   "verdictExtra": [],

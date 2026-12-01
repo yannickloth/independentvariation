@@ -15,7 +15,7 @@
   "displayOrder": 72,
   "presenceOrder": 72,
   "presenceList": {
-    "core": "T4, T5, T7, T10, T12, C2, C7, Er6, Er2, Er3, Er4, K2, P1, P4",
+    "core": "T4, T5, T7, T10, T12, C2, C7, M3, Er6, Er2, Er3, Er4, K2, K3, P1, P4",
     "meta": "R1, Ec4, Ec6, Ec7, D1, D3, L1, L2, S1, S2, Q3",
     "readiness": "Y1, Y2, Y3, Y5, Y6, Y10, Y11, Y12, Y17, Y19, Y16"
   },
@@ -56,7 +56,7 @@
     "C7": true,
     "M1": false,
     "M2": false,
-    "M3": false,
+    "M3": true,
     "M4": false,
     "M5": false,
     "M6": false,
@@ -68,7 +68,7 @@
     "Er5": false,
     "K1": false,
     "K2": true,
-    "K3": false,
+    "K3": true,
     "K4": false,
     "K5": false,
     "K6": false,
@@ -220,9 +220,9 @@
         "mechanism": null
       },
       {
-        "kind": "caution",
+        "kind": "cost",
         "text": "**No destructor runs at scope exit**: A lock, a file, or a cursor is released by the logical unit of work or by an explicit close",
-        "mechanism": null
+        "mechanism": "M3"
       },
       {
         "kind": "caution",
@@ -267,6 +267,11 @@
         "kind": "cost",
         "text": "**Shared state is the default across sessions**: A database row, a shared memory area, or a lock object is reachable from every session, and nothing in the type marks it",
         "mechanism": "K2"
+      },
+      {
+        "kind": "cost",
+        "text": "**The locking discipline is neither proved nor detected**: An `ENQUEUE`/`DEQUEUE` pair names its object, and nothing checks that a session took the lock before it touched the state the lock protects",
+        "mechanism": "K3"
       },
       {
         "kind": "enabling",
@@ -541,11 +546,8 @@
     ]
   },
   "tradeoffs": [
-    "**Vendor lock-in is the price of the platform**: The Dictionary, the transport system, and the runtime are one product",
-    "**Compatibility is kept at the cost of consistency**: Every generation of syntax remains valid, so two idioms coexist indefinitely",
-    "**The deployment unit is a transport, not a build**: A program is activated in a system, so the artifact cannot be rebuilt from source alone",
-    "**The business model is the language's domain**: A data model is expressed in the Dictionary, and a task outside it needs the runtime's interfaces",
-    "**The tooling is integrated and closed**: ADT and the transport system are strong inside SAP and unavailable outside it"
+    "**Where-used lists make the Dictionary navigable**: Every object knows its consumers, so impact is answerable by a tool; the price is that the answer names every consumer in the system, because the Dictionary hides none",
+    "**The LUW commits as one unit**: A business transaction's changes become visible together or not at all; the price is that the unit's locks are held until its end, so a long unit blocks the rows it touched"
   ],
   "verdict": "ABAP's design yields high language-imposed coupling. The runtime, the Dictionary, and the vendor own the platform, so the deployment unit is one product. Static typing, ABAP Objects, and managed memory remove several language mechanisms, but the classic return code, the untyped dynamic SQL, the mutable-by-default data, and the absence of a result type keep the error and construction paths open. Main strength: a mature, strongly typed business language with a managed runtime and a strong compatibility promise. Main weakness: a program runs only inside an SAP system, the framework decides the architecture, and the repository carries every generation of the language at once.",
   "verdictExtra": [],
@@ -560,7 +562,7 @@
       "text": "Sparse public training data: models write it less reliably than a mainstream language [@joel2025lowresource]."
     },
     "safety": {
-      "kind": "caution",
+      "kind": "cost",
       "text": "No certified or standards-qualified path for safety-critical systems."
     }
   },

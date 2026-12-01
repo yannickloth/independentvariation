@@ -569,7 +569,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/application/ada.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Ada (2022 / 2012)</span></a>
+ <span class="menu-text">Ada (2022)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1178,7 +1178,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/shells-automation/c-shell.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">C shell (csh 8.2 / tcsh)</span></a>
+ <span class="menu-text">C shell (tcsh 6.24)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1478,14 +1478,14 @@ div.csl-indent {
 <section id="assessment" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="assessment"><span class="header-section-number">1</span> Assessment</h2>
 <p>This page assesses PSQL (Firebird 5.0.4) in five parts: <strong>core coupling</strong> — what the language’s own constructs force; <strong>ecosystem coupling</strong> — what the surrounding platform, tooling, and community cost; <strong>engineering readiness</strong> — whether the artifact can be reproduced, verified, observed, worked in quickly, connected to other languages, and governed openly; the <strong>profile</strong> — the unscored facts a score cannot express; and the <strong>scoring detail</strong> — the mechanism marks and the arithmetic behind every score. A ✅ bullet marks a construct that helps. A ⚠️ or ❌ bullet marks a cost; the scoring model does not price every cost named here.</p>
-<p><strong>Core coupling 83.1/100</strong> · <strong>Ecosystem coupling 83.2/100</strong> · <strong>Engineering readiness 52.0/100</strong></p>
+<p><strong>Core coupling 82.0/100</strong> · <strong>Ecosystem coupling 83.2/100</strong> · <strong>Engineering readiness 52.0/100</strong></p>
 <section id="core-coupling" class="level3" data-number="1.1">
 <h3 data-number="1.1" class="anchored" data-anchor-id="core-coupling"><span class="header-section-number">1.1</span> Core coupling</h3>
 <section id="type" class="level4" data-number="1.1.1">
 <h4 data-number="1.1.1" class="anchored" data-anchor-id="type"><span class="header-section-number">1.1.1</span> Type</h4>
 <ul>
 <li>❌ <strong>NULL is a member of every domain</strong>: parameters and locals carry NULL unannounced, the NULL guide is its own documentation chapter, and no signature states whether a value may be absent (T10)</li>
-<li>⚠️ <strong>No sum types</strong>: an alternative is a nullable column, a domain, or an EXCEPTION raised by convention, and the consumer re-derives the encoding</li>
+<li>❌ <strong>No sum types</strong>: A value that is one of several alternatives is encoded by convention — a nullable column, a domain, or an EXCEPTION raised by convention — and every consumer re-derives the encoding (T4)</li>
 <li>❌ <strong>Statements state no effect</strong>: a selectable procedure that writes tables, fires triggers, and reads context looks like any other in the catalog (T12)</li>
 <li>❌ <strong>The UDR boundary is hand-written</strong>: EXTERNAL NAME declarations bind PSQL to compiled modules through the UDR engine, and the agreement on layout and error convention is checked by neither side (T14)</li>
 </ul>
@@ -1526,10 +1526,10 @@ div.csl-indent {
 <section id="trade-offs-not-coupling" class="level4" data-number="1.1.7">
 <h4 data-number="1.1.7" class="anchored" data-anchor-id="trade-offs-not-coupling"><span class="header-section-number">1.1.7</span> Trade-offs (not coupling)</h4>
 <ul>
-<li><strong>A community engine with an enterprise surface</strong>: packages, UDRs, and query profiling arrive without a vendor’s license meter, and the price is an ecosystem a fraction of the mainstream size</li>
+<li><strong>A community engine with an enterprise surface</strong>: Packages, UDRs, and query profiling arrive without a vendor license meter; the price is that road-map priority follows volunteer and sponsor attention rather than a product plan</li>
 <li><strong>Selectable procedures are the abstraction</strong>: FOR SELECT … DO with SUSPEND builds streaming result sets inside the engine, and the price is control flow whose meaning sits in where SUSPEND runs</li>
-<li><strong>Exceptions are engine-wide</strong>: named EXCEPTIONs with custom messages give structured recovery, and the price is that unhandled ones leave the block as the engine’s error, with no value to catch</li>
-<li><strong>The UDR engine opens the door</strong>: EXTERNAL NAME declarations bind compiled modules into the database, and the price is an ABI agreement neither side’s compiler checks</li>
+<li><strong>Exceptions live in a flat namespace</strong>: Named EXCEPTIONs with custom messages give structured recovery; the price is that a procedure and a UDR can declare the same EXCEPTION name, and the compiler does not enforce handler completeness when new exceptions are added</li>
+<li><strong>The UDR engine opens the door</strong>: EXTERNAL NAME declarations bind compiled modules into the database; the price is that a UDR crash can bring down the engine process, so the extension shares the database’s failure domain</li>
 </ul>
 </section>
 </section>
@@ -1737,8 +1737,8 @@ div.csl-indent {
 <td><code>T4</code></td>
 <td>no sum types</td>
 <td>language</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: right;">−4</td>
 </tr>
 <tr class="odd">
 <td></td>
@@ -1834,7 +1834,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>−5.7 (−20)</strong></td>
+<td style="text-align: right;"><strong>−6.9 (−24)</strong></td>
 </tr>
 <tr class="odd">
 <td><strong>Construction</strong></td>
@@ -2126,7 +2126,7 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
-<p><strong>Core coupling score: 83.1/100</strong> — 59 of the 350 inventory points are present, so the axis cost is 100 × 59 ÷ 350 = 16.9 and the score is 100 − 16.9. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
+<p><strong>Core coupling score: 82.0/100</strong> — 63 of the 350 inventory points are present, so the axis cost is 100 × 63 ÷ 350 = 18.0 and the score is 100 − 18.0. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
 </section>
 <section id="ecosystem-coupling-dimensions" class="level4" data-number="1.5.2">
 <h4 data-number="1.5.2" class="anchored" data-anchor-id="ecosystem-coupling-dimensions"><span class="header-section-number">1.5.2</span> Ecosystem coupling Dimensions</h4>

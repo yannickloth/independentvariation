@@ -569,7 +569,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/application/ada.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Ada (2022 / 2012)</span></a>
+ <span class="menu-text">Ada (2022)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1178,7 +1178,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../../../software/design/languages/shells-automation/c-shell.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">C shell (csh 8.2 / tcsh)</span></a>
+ <span class="menu-text">C shell (tcsh 6.24)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1488,7 +1488,7 @@ div.csl-indent {
 <section id="assessment" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="assessment"><span class="header-section-number">1</span> Assessment</h2>
 <p>This page assesses Assembly in five parts: <strong>core coupling</strong> — what the language’s own constructs force; <strong>ecosystem coupling</strong> — what the surrounding platform, tooling, and community cost; <strong>engineering readiness</strong> — whether the artifact can be reproduced, verified, observed, worked in quickly, connected to other languages, and governed openly; the <strong>profile</strong> — the unscored facts a score cannot express; and the <strong>scoring detail</strong> — the mechanism marks and the arithmetic behind every score. A ✅ bullet marks a construct that helps. A ⚠️ or ❌ bullet marks a cost; the scoring model does not price every cost named here.</p>
-<p><strong>Core coupling 39.7/100</strong> · <strong>Ecosystem coupling 81.6/100</strong> · <strong>Engineering readiness 49.7/100</strong></p>
+<p><strong>Core coupling 39.7/100</strong> · <strong>Ecosystem coupling 75.4/100</strong> · <strong>Engineering readiness 58.5/100</strong></p>
 <section id="core-coupling" class="level3" data-number="1.1">
 <h3 data-number="1.1" class="anchored" data-anchor-id="core-coupling"><span class="header-section-number">1.1</span> Core coupling</h3>
 <section id="type" class="level4" data-number="1.1.1">
@@ -1563,12 +1563,10 @@ div.csl-indent {
 <section id="trade-offs-not-coupling" class="level4" data-number="1.1.7">
 <h4 data-number="1.1.7" class="anchored" data-anchor-id="trade-offs-not-coupling"><span class="header-section-number">1.1.7</span> Trade-offs (not coupling)</h4>
 <ul>
-<li><strong>Full machine control is the point</strong>: The absence of an abstraction layer is a deliberate removal, not a defect</li>
-<li><strong>Assembly is a last resort by design</strong>: It is used where a higher-level language cannot express the operation</li>
-<li><strong>A hand-written kernel can repay the discipline cost</strong>: The performance-critical kernel and the cryptographic primitive are the cases where it does</li>
-<li><strong>Reverse engineering is a use, not an application</strong>: Disassembly is read, not maintained as a product</li>
-<li><strong>The dialect choice is a surface choice</strong>: The Intel and AT&amp;T notations name the same instruction set</li>
-<li><strong>Inline assembly inside a host language is a scoping decision</strong>: What remains is a coupling to the compiler’s <code>asm</code> syntax</li>
+<li><strong>Assembly is a last resort by design</strong>: It expresses what a higher-level language cannot — a specific instruction sequence under a specific ABI; the price is that the island it creates is maintained by hand, in a notation the surrounding project does not share</li>
+<li><strong>A hand-written kernel can repay its cost</strong>: The performance-critical kernel and the cryptographic primitive are the cases that pay; the price is the hand-held discipline of registers, the ABI, and the instruction stream, with no abstraction to check them</li>
+<li><strong>Reverse engineering is the reading path</strong>: Disassembly names every instruction the processor runs, so analysis needs no source; the price is that the artifact carries no intent beyond the instruction stream</li>
+<li><strong>Inline assembly places the metal exactly where it is needed</strong>: A host language keeps the program and reaches assembly per statement; the price is a coupling to that compiler’s <code>asm</code> syntax</li>
 </ul>
 </section>
 </section>
@@ -1588,9 +1586,10 @@ div.csl-indent {
 <h4 data-number="1.2.2" class="anchored" data-anchor-id="ecosystem"><span class="header-section-number">1.2.2</span> Ecosystem</h4>
 <ul>
 <li>❌ <strong>There is no package manager</strong>: A dependency is an object file or a linked library, resolved by the linker and the build script (Ec1)</li>
+<li>❌ <strong>Each assembler speaks its own dialect</strong>: GAS, NASM, and MASM disagree on directives, operand order, and macros, so source binds to its assembler (Ec2)</li>
 <li>✅ <strong>The assemblers are standard and maintained</strong>: GAS, NASM, and the LLVM assembler are widely available</li>
 <li>✅ <strong>The code interoperates with C at the ABI</strong>: An assembly routine can be called from C and can call C</li>
-<li>⚠️ <strong>The reusable corpus is small</strong>: Most assembly source is written for one program and its ABI, so few libraries exist as assembly source</li>
+<li>⚠️ <strong>The reusable corpus is assembly-source only</strong>: Most assembly is written for one program and its ABI, and the practical library pool is C’s, inherited through the ABI</li>
 <li>✅ The source writes against the platform’s published ABI, which is the interface its artifacts need <span class="citation" data-cites="sysvAmd64Abi"><a href="#ref-sysvAmd64Abi" role="doc-biblioref">[5]</a></span> (Ec8)</li>
 </ul>
 </section>
@@ -1617,7 +1616,7 @@ div.csl-indent {
 <section id="learning" class="level4" data-number="1.2.5">
 <h4 data-number="1.2.5" class="anchored" data-anchor-id="learning"><span class="header-section-number">1.2.5</span> Learning</h4>
 <ul>
-<li>❌ <strong>The curve is extremely steep</strong>: The programmer must hold the register file, the instruction set, and the target ABI in mind at once</li>
+<li>❌ <strong>The curve is extremely steep</strong>: The programmer must hold the register file, the instruction set, and the target ABI in mind at once (L1)</li>
 <li>❌ <strong>There is no abstraction to learn instead of the machine</strong>: Nothing is hidden and nothing is named above the instruction level</li>
 <li>✅ <strong>The reference material is complete and public</strong>: Intel and AMD document every instruction and every flag</li>
 <li>✅ <strong>The machine gives immediate feedback</strong>: A debugger shows the registers and the memory directly</li>
@@ -1724,7 +1723,7 @@ div.csl-indent {
 <h4 data-number="1.3.6" class="anchored" data-anchor-id="governance"><span class="header-section-number">1.3.6</span> Governance</h4>
 <ul>
 <li>✅ No vendor owns the instruction set; the makers publish the manuals in the open. (Y11)</li>
-<li>❌ The ISA manuals are documentation, not a grammar a second assembler implements. (Y12)</li>
+<li>⚠️ The ISA manuals are documentation, not a grammar: Intel SDM and AMD APM describe every instruction, and an assembler’s grammar is its own implementation</li>
 <li>✅ The assemblers (gas, nasm) are public source. (Y19)</li>
 </ul>
 </section>
@@ -1750,7 +1749,7 @@ div.csl-indent {
 <h4 data-number="1.4.3" class="anchored" data-anchor-id="safety-certification"><span class="header-section-number">1.4.3</span> Safety certification</h4>
 <p><em>What this axis asks: is there a certified or standards-qualified path to a safety-critical system?</em></p>
 <ul>
-<li>⚠️ No certified or standards-qualified path for safety-critical systems.</li>
+<li>❌ No certified or standards-qualified path for safety-critical systems.</li>
 </ul>
 </section>
 </section>
@@ -2257,8 +2256,8 @@ div.csl-indent {
 <td><code>Ec2</code></td>
 <td>fragmented tooling</td>
 <td>context</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: right;">−8</td>
 </tr>
 <tr class="odd">
 <td></td>
@@ -2322,7 +2321,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>−1.6 (−4)</strong></td>
+<td style="text-align: right;"><strong>−4.7 (−12)</strong></td>
 </tr>
 <tr class="odd">
 <td><strong>Evolution</strong></td>
@@ -2409,8 +2408,8 @@ div.csl-indent {
 <td><code>L1</code></td>
 <td>steep</td>
 <td>context</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: right;">−8</td>
 </tr>
 <tr class="even">
 <td></td>
@@ -2434,7 +2433,7 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>0</strong></td>
+<td style="text-align: right;"><strong>−3.1 (−8)</strong></td>
 </tr>
 <tr class="odd">
 <td><strong>Syntax</strong></td>
@@ -2550,7 +2549,7 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
-<p><strong>Ecosystem coupling score: 81.6/100</strong> — 47 of the 256 inventory points are present, so the axis cost is 100 × 47 ÷ 256 = 18.4 and the score is 100 − 18.4. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
+<p><strong>Ecosystem coupling score: 75.4/100</strong> — 63 of the 256 inventory points are present, so the axis cost is 100 × 63 ÷ 256 = 24.6 and the score is 100 − 24.6. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
 </section>
 <section id="engineering-readiness-dimensions" class="level4" data-number="1.5.3">
 <h4 data-number="1.5.3" class="anchored" data-anchor-id="engineering-readiness-dimensions"><span class="header-section-number">1.5.3</span> Engineering readiness Dimensions</h4>
@@ -2747,8 +2746,8 @@ div.csl-indent {
 <td><code>Y12</code></td>
 <td>closed specification</td>
 <td>context</td>
-<td style="text-align: center;">✅</td>
-<td style="text-align: right;">−15</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: right;">0</td>
 </tr>
 <tr class="odd">
 <td></td>
@@ -2772,12 +2771,12 @@ div.csl-indent {
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
-<td style="text-align: right;"><strong>−8.8 (−15)</strong></td>
+<td style="text-align: right;"><strong>0</strong></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Engineering readiness score: 49.7/100</strong> — 86 of the 171 inventory points are present, so the axis cost is 100 × 86 ÷ 171 = 50.3 and the score is 100 − 50.3. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
-<p><strong>Verdict:</strong> Assembly’s design produces the lowest core score in this comparison, because it removes every separating construct rather than misplacing one. There is no type system, no release tied to scope, no structured error path, and no concurrency construct; the register file is global mutable state, and the machine is the only abstraction. What the language does give is exact control: the programmer chooses the instruction, the register, and the schedule, and the flags give a defined condition test. Main strengths: no runtime overhead, direct access to the privileged instructions, and a fully public specification. Main weaknesses: the source is bound to one instruction set and one ABI, every memory-safety class is open, and the work is expensive to learn, to test, and to maintain.</p>
+<p><strong>Engineering readiness score: 58.5/100</strong> — 71 of the 171 inventory points are present, so the axis cost is 100 × 71 ÷ 171 = 41.5 and the score is 100 − 41.5. Each dimension’s cost above is its share of the same denominator, and the raw weight sum follows in parentheses.</p>
+<p><strong>Verdict:</strong> Assembly’s design produces the lowest core score in this comparison, because it removes every separating construct rather than misplacing one. There is no type system, no release tied to scope, no structured error path, and no structured concurrency construct; the register file is global mutable state, and the machine is the only abstraction. What the language does give is exact control: the programmer chooses the instruction, the register, and the schedule, and the flags give a defined condition test. Main strengths: no runtime overhead, direct access to the privileged instructions, and a fully public specification. Main weaknesses: the source is bound to one instruction set and one ABI, every memory-safety class is open, and the work is expensive to learn, to test, and to maintain.</p>
 <!-- formal-development -->
 <hr>
 <p><strong>The formal development.</strong> The definitions, theorems, and proofs behind this page are published in:</p>
